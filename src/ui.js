@@ -91,11 +91,20 @@ export class UI {
     for (const e of A.en) if (e.nz > 0 && e.alive) { const [x, y, f] = pr(e.c); if (f) { const k = clamp(e.nz / 1.45); g.strokeStyle = e.nz < .3 ? '#fff' : '#ff3d9a'; g.lineWidth = 3; g.beginPath(); g.arc(x, y, 10 + k * 26, 0, 7); g.stroke(); } }
     for (const a of A.arcs) { const an = Math.atan2(-(a.p.x - P.pos.x), -(a.p.z - P.pos.z)) - P.aim.y, R = Math.min(W, H) * .23; g.strokeStyle = `rgba(224,52,38,${a.t})`; g.lineWidth = 9; g.beginPath(); g.arc(W / 2, H / 2, R, -Math.PI / 2 - an - .32, -Math.PI / 2 - an + .32); g.stroke(); }
     if (A.jam > 0) { g.fillStyle = `rgba(224,146,47,${.05 + Math.random() * .1})`; for (let i = 0; i < 26; i++) g.fillRect(Math.random() * W, Math.random() * H, 80 + Math.random() * 260, 2); }
-    const bx = $('#wp'); if (!tg || tg.d < 5) bx.style.opacity = 0; else { V.copy(tg.p).project(cam); const beh = V.z > 1; let x = V.x, y = V.y; if (beh) { x = -x; y = -Math.abs(y) - .3; } const m = Math.max(Math.abs(x) / .86, Math.abs(y) / .70), off = beh || m > 1; if (off) { x /= Math.max(m, .01); y /= Math.max(m, .01); } if (this.touch && y < .15) x = Math.min(x, 1 - 460 / W); bx.style.transform = `translate(${(x * .5 + .5) * W}px,${(-y * .5 + .5) * H}px)`; bx.style.opacity = off || tg.d > 26 || ['go', 'al', 'ani', 'gizli', 'tut', 'kucak', 'kovala'].includes(A.st?.k) || A.ani ? 1 : 0; bx.classList.toggle('off', off); bx.firstElementChild.style.transform = off ? `rotate(${Math.atan2(x * W, y * H)}rad)` : 'rotate(180deg)'; if (this.n % 6 === 0) bx.lastElementChild.textContent = Math.round(tg.d) + ' m'; }
+    this.yer(A, cam, dt, tg, W, H);
     if (this.be && this.n % 2 === 0) { const e = this.be; $('#bb').style.transform = `scaleX(${e.hp / e.max})`; $('#boss').classList.toggle('god', e.god > 0); }
     if (A.yt != null && this.n % 6 === 0) $('#sre').textContent = this.sure(A.yt);
     if (this.tp && !A.line && !A.q_.length) { this.tipGo(this.tp); this.tp = null; } if (A.line) $('#tip').classList.remove('on');
     if (this.n % 3 === 1) this.radar(A, tg);
+  }
+  // Hedef oku. Kamera uzayında hesaplanır: hedef arkaya geçerken yön kesintisiz kalır, ok kenarda kayar, zıplamaz
+  yer(A, cam, dt, tg, W, H) {
+    const bx = $('#wp'), S = this.ys ||= { x: 0, y: 0, ox: 0, oy: 0, p: null, off: false }; if (!tg || tg.d < 5) { bx.style.opacity = 0; S.p = null; return; }
+    const V = this.V.copy(tg.p).applyMatrix4(cam.matrixWorldInverse), E_ = cam.projectionMatrix.elements, ark = Math.max(0, V.z), u = V.x * E_[0], w = -V.z, v = V.y * E_[5] * clamp(1 + 2.5 * w / V.length()) - ark * E_[0] * .9, bX = .86, bT = this.touch ? .46 : .70, bB = this.touch ? .56 : .70;
+    const m = Math.max(Math.abs(u) / bX, v > 0 ? v / bT : -v / bB, 1e-4), off = w < .1 || m / w > (S.off ? .94 : 1), k = off ? 1 / m : 1 / w, x = u * k, y = v * k;
+    // hedef değişince ok yeni yerine süzülür
+    if (!S.p || S.p.distanceTo(tg.p) > 3) { if (S.p && S.g) { S.ox += S.x - x; S.oy += S.y - y; } else S.ox = S.oy = 0; } (S.p ||= new THREE.Vector3()).copy(tg.p); const q = Math.exp(-8 * dt); S.ox *= q; S.oy *= q; S.x = x; S.y = y; S.off = off;
+    const on = off || tg.d > 26 || ['go', 'al', 'ani', 'gizli', 'tut', 'kucak', 'kovala'].includes(A.st?.k) || A.ani; S.g = on; bx.style.opacity = on ? 1 : 0; bx.style.transform = `translate(${((x + S.ox) * .5 + .5) * W}px,${(-(y + S.oy) * .5 + .5) * H}px)`; bx.classList.toggle('off', off); bx.firstElementChild.style.transform = off ? `rotate(${Math.atan2(u * W, v * H)}rad)` : 'rotate(180deg)'; if (this.n % 6 === 0 || S.d == null) { S.d = tg.d; bx.lastElementChild.textContent = Math.round(tg.d) + ' m'; }
   }
   radar(A, tg) {
     const g = this.map, S = g.canvas.width, k = S / 2 / 74, P = A.pl.pos, ya = A.pl.aim.y; g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = '#12303a'; g.fillRect(0, 0, S, S); g.translate(S / 2, S / 2); g.rotate(ya); g.scale(k, k); g.translate(-P.x, -P.z); g.fillStyle = '#3b4a47'; g.strokeStyle = '#d9c79c'; g.lineWidth = .8; for (const n in coasts) { g.beginPath(); for (const p of coasts[n]) g.lineTo(p[0], p[1]); g.closePath(); g.fill(); g.stroke(); } if (A.ch === 2) { g.beginPath(); g.arc(1583, -68, 21, 0, 7); g.fill(); g.stroke(); }
