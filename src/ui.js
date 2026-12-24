@@ -24,7 +24,7 @@ export class UI {
     document.addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (b && !(this.touch && b.closest('#hud'))) { this.act(b.dataset.a, b.dataset.v); if (b.tagName === 'BUTTON' && !b.closest('.panel')) b.blur(); } });
   }
   get t() { return STR[this.lang]; } get li() { return this.lang === 'en' ? 1 : 0; }
-  size() { const c = this.ov.canvas, d = this.dpr = Math.min(devicePixelRatio || 1, 2); c.width = E.W * d; c.height = E.H * d; const b = document.body.classList; b.toggle('dar', E.W < 680); b.toggle('kisa', E.H < 480); }
+  size() { const c = this.ov.canvas, d = this.dpr = Math.min(devicePixelRatio || 1, 2); c.width = E.W * d; c.height = E.H * d; const b = document.body.classList; b.toggle('dar', E.W < 680); b.toggle('kisa', E.H < 480); b.toggle('mini', E.H < 385); }
   apply() { document.documentElement.lang = this.lang; document.querySelectorAll('[data-t]').forEach(e => { e.textContent = this.t[e.dataset.t]; }); document.querySelectorAll('[data-lang]').forEach(e => e.setAttribute('aria-pressed', e.dataset.lang === this.lang)); $('#t1').textContent = this.t.endP[0]; $('#t2').textContent = this.t.endP[1]; const A = this.A; if (A) { this.next(); this.fill(this.open); this.weapon(A); this.goal(A); this.jet(A); } }
   next() { const M = this.playing ? this.A.L[this.A.mi] || MIS[0] : MIS[this.A.s.m]; $('#nx b').textContent = M.n[this.li]; $('#nx small').textContent = this.t.file + ', ' + CH[M.ch].n[this.li]; $('#nx p').textContent = M.d[this.li]; $('#nx svg').innerHTML = POST[M.ch]; }
   act(a, v) {
@@ -51,11 +51,11 @@ export class UI {
   yarisSon(t, b, y) { const e = $('#puan'), T = this.t; this.on.ended(); $('#puan h3').textContent = this.sure(t); $('#puan div').innerHTML = ''; $('#puan p').textContent = y ? T.yarY : T.yarB + ' ' + this.sure(b); e.classList.add('on', 'yr'); }
   goal(A) { const st = A.st, e = $('#goal'); if (!st || !st.o) { e.classList.remove('on'); return; } const x = st.o[this.li], tot = st.k === 'al' ? st.it.length : st.e?.length || 0, n = tot - A.left(); if (this.gx !== x) { this.gx = x; e.classList.remove('on'); void e.offsetWidth; } e.classList.add('on'); $('#goal b').textContent = x; $('#goal span').textContent = tot > 1 ? n + '/' + tot : ''; }
   jet(A) { const e = $('#jet b'); if (e.textContent !== String(A.s.jet)) { e.textContent = A.s.jet; const q = $('#jet'); q.classList.remove('pop'); void q.offsetWidth; q.classList.add('pop'); } }
-  toast(k, x = '', cls = '') { const e = document.createElement('div'); e.className = 'toast ' + cls; e.innerHTML = `<b>${esc(this.t[k])}</b>${x ? `<span>${esc(x)}</span>` : ''}`; const h = $('#toasts'); while (h.children.length > 1) h.firstChild.remove(); h.append(e); setTimeout(() => e.classList.add('out'), cls === 'big' ? 3000 : 1900); setTimeout(() => e.remove(), cls === 'big' ? 3500 : 2400); }
+  toast(k, x = '', cls = '') { const e = document.createElement('div'); e.className = 'toast ' + cls; e.innerHTML = `<b>${esc(this.t[k])}</b>${x ? `<span>${esc(x)}</span>` : ''}`; const h = $('#toasts'); while (h.children.length > (this.touch ? 0 : 1)) h.firstChild.remove(); h.append(e); setTimeout(() => e.classList.add('out'), cls === 'big' ? 3000 : 1900); setTimeout(() => e.remove(), cls === 'big' ? 3500 : 2400); }
   tip(k) { this.tp = k; }
   tipGo(k) { const e = $('#tip'); e.textContent = this.t[this.touch ? k + 't' : k]; e.classList.add('on'); clearTimeout(this.tt); this.tt = setTimeout(() => e.classList.remove('on'), 8500); }
   hint(k, act) { if (this.touch && act !== this.ak) { this.ak = act; const b = $('#bp'); b.classList.toggle('no', !act); b.querySelector('span').textContent = act ? this.t[act] : ''; b.classList.toggle('hot', act === 'cover' || act === 'steal' || act === 'peck' || act === 'kap' || act === 'at'); } if (k === this.hk) return; this.hk = k; const e = $('#pr'); e.classList.toggle('on', !!k && !this.touch); if (k) e.innerHTML = `<kbd>E</kbd>` + esc(this.t[k]); }
-  say(w, x) {  const e = $('#say'); e.classList.toggle('on', !!w); if (!w) return; e.style.setProperty('--c', w.c); $('#say b').textContent = w.n[this.li]; $('#say p').textContent = x; }
+  say(w, x, fis) { const e = $('#say'); e.classList.toggle('on', !!w); if (!w) return; e.classList.toggle('fis', !!fis); e.style.setProperty('--c', w.c); $('#say b').textContent = w.n[this.li]; $('#say p').textContent = x; }
   boss(e) { this.be = e; document.body.classList.toggle('bos', !!e); $('#boss').classList.toggle('on', !!e); if (e) $('#boss b').textContent = e.name[this.li]; }
   red(k) { const e = $('#red'); e.style.transition = 'none'; e.style.opacity = k; void e.offsetWidth; e.style.transition = 'opacity .7s'; e.style.opacity = 0; }
   wake2() { }
@@ -99,12 +99,18 @@ export class UI {
   }
   // Hedef oku. Kamera uzayında hesaplanır: hedef arkaya geçerken yön kesintisiz kalır, ok kenarda kayar, zıplamaz
   yer(A, cam, dt, tg, W, H) {
-    const bx = $('#wp'), S = this.ys ||= { x: 0, y: 0, ox: 0, oy: 0, p: null, off: false }; if (!tg || tg.d < 5) { bx.style.opacity = 0; S.p = null; return; }
-    const V = this.V.copy(tg.p).applyMatrix4(cam.matrixWorldInverse), E_ = cam.projectionMatrix.elements, ark = Math.max(0, V.z), u = V.x * E_[0], w = -V.z, v = V.y * E_[5] * clamp(1 + 2.5 * w / V.length()) - ark * E_[0] * .9, bX = .86, bT = this.touch ? .46 : .70, bB = this.touch ? .56 : .70;
-    const m = Math.max(Math.abs(u) / bX, v > 0 ? v / bT : -v / bB, 1e-4), off = w < .1 || m / w > (S.off ? .94 : 1), k = off ? 1 / m : 1 / w, x = u * k, y = v * k;
-    // hedef değişince ok yeni yerine süzülür
-    if (!S.p || S.p.distanceTo(tg.p) > 3) { if (S.p && S.g) { S.ox += S.x - x; S.oy += S.y - y; } else S.ox = S.oy = 0; } (S.p ||= new THREE.Vector3()).copy(tg.p); const q = Math.exp(-8 * dt); S.ox *= q; S.oy *= q; S.x = x; S.y = y; S.off = off;
-    const on = off || tg.d > 26 || ['go', 'al', 'ani', 'gizli', 'tut', 'kucak', 'kovala'].includes(A.st?.k) || A.ani; S.g = on; bx.style.opacity = on ? 1 : 0; bx.style.transform = `translate(${((x + S.ox) * .5 + .5) * W}px,${(-(y + S.oy) * .5 + .5) * H}px)`; bx.classList.toggle('off', off); bx.firstElementChild.style.transform = off ? `rotate(${Math.atan2(u * W, v * H)}rad)` : 'rotate(180deg)'; if (this.n % 6 === 0 || S.d == null) { S.d = tg.d; bx.lastElementChild.textContent = Math.round(tg.d) + ' m'; }
+    const g = this.ov, S = this.ys ||= { x: 0, y: 0, ox: 0, oy: 0, p: null, off: false, a: 0 }; let on = false;
+    if (tg && tg.d >= 5) {
+      const V = this.V.copy(tg.p).applyMatrix4(cam.matrixWorldInverse), E_ = cam.projectionMatrix.elements, ark = Math.max(0, V.z), w = -V.z, u = V.x * E_[0], v = V.y * E_[5] * clamp(1 + 2.5 * w / V.length()) - ark * E_[0] * .9, bX = .86, bT = this.touch ? .46 : .70, bB = this.touch ? .56 : .70;
+      const m = Math.max(Math.abs(u) / bX, v > 0 ? v / bT : -v / bB, 1e-4), off = w < .1 || m / w > (S.off ? .94 : 1), k = off ? 1 / m : 1 / w, x = u * k, y = v * k;
+      // hedef değişince ok yeni yerine süzülür
+      if (!S.p || S.p.distanceTo(tg.p) > 3) { if (S.p && S.a > .1) { S.ox += S.x - x; S.oy += S.y - y; } else S.ox = S.oy = 0; } (S.p ||= new THREE.Vector3()).copy(tg.p); const q = Math.exp(-8 * dt); S.ox *= q; S.oy *= q; S.x = x; S.y = y; S.off = off; S.r = off ? Math.atan2(u * W, v * H) : Math.PI; S.d = tg.d;
+      on = off || tg.d > 26 || ['go', 'al', 'ani', 'gizli', 'tut', 'kucak', 'kovala'].includes(A.st?.k) || !!A.ani;
+    } else S.p = null;
+    S.a += ((on ? 1 : 0) - S.a) * Math.min(1, dt * 9); if (S.a < .03) return;
+    const X = S.X = clamp(((S.x + S.ox) * .5 + .5) * W, 24, W - 24), Y = S.Y = clamp((-(S.y + S.oy) * .5 + .5) * H, 24, H - 46); g.save(); g.globalAlpha = S.a; g.lineJoin = 'round'; g.translate(X, Y); if (S.off) { g.fillStyle = 'rgba(13,26,33,.85)'; g.beginPath(); g.arc(0, 0, 17, 0, 7); g.fill(); }
+    g.save(); g.rotate(S.r); const z = S.off ? .82 : 1; g.scale(z, z); g.beginPath(); g.moveTo(0, -11); g.lineTo(11, 10); g.lineTo(0, 5); g.lineTo(-11, 10); g.closePath(); g.lineWidth = 3; g.strokeStyle = '#0d1a21'; g.stroke(); g.fillStyle = '#e0922f'; g.fill(); g.restore();
+    g.font = "800 19px 'Sofia Sans Extra Condensed Variable'"; g.textAlign = 'center'; g.textBaseline = 'top'; const T = Math.round(S.d) + ' m'; g.lineWidth = 4; g.strokeStyle = 'rgba(8,16,20,.8)'; g.strokeText(T, 0, S.off ? 20 : 15); g.fillStyle = '#f2e7cf'; g.fillText(T, 0, S.off ? 20 : 15); g.restore();
   }
   radar(A, tg) {
     const g = this.map, S = g.canvas.width, k = S / 2 / 74, P = A.pl.pos, ya = A.pl.aim.y; g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = '#12303a'; g.fillRect(0, 0, S, S); g.translate(S / 2, S / 2); g.rotate(ya); g.scale(k, k); g.translate(-P.x, -P.z); g.fillStyle = '#3b4a47'; g.strokeStyle = '#d9c79c'; g.lineWidth = .8; for (const n in coasts) { g.beginPath(); for (const p of coasts[n]) g.lineTo(p[0], p[1]); g.closePath(); g.fill(); g.stroke(); } if (A.ch === 2) { g.beginPath(); g.arc(1583, -68, 21, 0, 7); g.fill(); g.stroke(); }
