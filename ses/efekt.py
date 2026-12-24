@@ -26,4 +26,4 @@ one('vuv',[g+'whoosh-2',g+'whoosh-5']); one('kumas',['rpg-audio/cloth2','rpg-aud
 w=[rd(g+f'ocean_wave-{i}') for i in (1,2,3,4,1,3)]; L=int(13*SR); s=np.zeros(L); p=0
 for i,a in enumerate(w):
     k=int(.5*SR); a[:k]*=np.linspace(0,1,k); a[-k:]*=np.linspace(1,0,k); q=int(p*SR); a=a[:L-q]; s[q:q+len(a)]+=a*(.8+.2*(i%2)); p+=2.1
-loop('deniz',s,1.5); loop('ruzgar',g+'wind-4'); loop('yagmur',g+'rain-1'); loop('kalabalik',g+'crowd-1'); loop('pervane',g+'helicopter-2',.4)
+loop('deniz',s,1.5); loop('yagmur',g+'rain-1'); loop('kalabalik',g+'crowd-1'); loop('pervane',g+'helicopter-2',.4)

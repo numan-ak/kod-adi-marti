@@ -70,7 +70,13 @@ export function patch(mat, o = {}) {
     s.fragmentShader = s.fragmentShader
       .replace('#include <common>', `#include <common>\nvarying vec3 vWP;\n${SKY_GLSL}\n${o.fPars || ''}`)
       .replace('#include <color_fragment>', `#include <color_fragment>\n${o.color || ''}`)
-      .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>\n${o.rough || ''}\n{ float up=max(0.,dot(normalize(vNormal),normalize((viewMatrix*vec4(0.,1.,0.,0.)).xyz))); float pd=sin(vWP.x*.61+sin(vWP.z*.37)*1.7)*sin(vWP.z*.53+sin(vWP.x*.29)*1.9); float wt=uWet*smoothstep(.75,.97,up); roughnessFactor=mix(roughnessFactor,mix(roughnessFactor*.45,.05,smoothstep(.0,.55,pd)),wt); diffuseColor.rgb*=1.-uWet*(.18+.30*smoothstep(.75,.97,up)); }`)
+      .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>\n${o.rough || ''}\n{
+#ifdef FLAT_SHADED
+vec3 nw=normalize(cross(dFdx(vViewPosition),dFdy(vViewPosition)));
+#else
+vec3 nw=normalize(vNormal);
+#endif
+float up=max(0.,dot(nw,normalize((viewMatrix*vec4(0.,1.,0.,0.)).xyz))); float pd=sin(vWP.x*.61+sin(vWP.z*.37)*1.7)*sin(vWP.z*.53+sin(vWP.x*.29)*1.9); float wt=uWet*smoothstep(.75,.97,up); roughnessFactor=mix(roughnessFactor,mix(roughnessFactor*.45,.05,smoothstep(.0,.55,pd)),wt); diffuseColor.rgb*=1.-uWet*(.18+.30*smoothstep(.75,.97,up)); }`)
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>\n${o.normal || ''}`)
       .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>\n${o.emissive || ''}`)
       .replace('#include <aomap_fragment>', `#include <aomap_fragment>\n${o.ao || ''}`)
