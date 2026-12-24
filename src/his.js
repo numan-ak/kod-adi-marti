@@ -8,8 +8,8 @@ import { clamp, damp } from './util.js';
 const rnd = (a, b) => a + Math.random() * (b - a), coarse = matchMedia('(pointer:coarse)').matches;
 // Nuri'nin tezgâhı: fiyatlar kademe kademe
 export const DUK = { can: [40, 80, 130], tuy: [35, 70, 110], gaga: [50, 100, 160], kemer: [40, 80, 130], dua: [90] };
-export const ATKI = [['kirmizi', '#b3261e'], ['turkuaz', '#1f8f8a'], ['hardal', '#d99a2e'], ['mor', '#6a4a9c']], ATKI_F = 30;
-export const ZOR = [{ d: .55, h: .8, p: .26 }, { d: 1, h: 1, p: .19 }, { d: 1.45, h: 1.25, p: .14 }];
+export const ATKI = [['kirmizi', '#b3261e'], ['turkuaz', '#1f8f8a'], ['hardal', '#d99a2e'], ['mor', '#6a4a9c'], ['altin', '#e9b949']], ATKI_F = 30, ALTIN = 24;
+export const ZOR = [{ d: .55, h: .8, p: .26, y: 1, yt: 1, c: 1, m: 1.7 }, { d: 1, h: 1, p: .19, y: .28, yt: .55, c: .55, m: 1 }, { d: 1.3, h: 1.15, p: .14, y: 0, yt: .28, c: .25, m: .85 }];
 const KUTU = { sandik: 110, yigin: 190, kasa: 85, varil: 55 };
 export const vib = p => { if (coarse) try { navigator.vibrate?.(p); } catch { } };
 
@@ -21,11 +21,13 @@ export class His {
     const N = this.dn = A.low ? 40 : 90; this.dm = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(c), transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 }), N); this.dm.frustumCulled = false; this.dm.renderOrder = 2; this.di = 0; const Z = new THREE.Matrix4().makeScale(0, 0, 0); for (let i = 0; i < N; i++) this.dm.setMatrixAt(i, Z); A.scene.add(this.dm);
     this.pg = [new THREE.BoxGeometry(.42, .04, .11), new THREE.BoxGeometry(.24, .05, .09), new THREE.BoxGeometry(.13, .10, .08)]; this.pm = [0x9c7748, 0x7d5b36, 0xb8935f].map(c => new THREE.MeshStandardMaterial({ color: c, roughness: .85 })); this.uygula();
   }
+  // Uzaklık: menzil içinde tam, dışına çıktıkça azalan, iki katında sıfırlanan etki
+  etki(w, l) { const m = this.S[w]?.men * this.z.m; return m ? clamp(1 - (l - m) / m) : 1; }
   get z() { return ZOR[this.A.ui.o.zor ?? 1]; }
   // ---------- Tezgâh ----------
   uygula() { const A = this.A, y = A.s.yk, S = this.S, k = 1 + .25 * y.kemer; A.mx = 100 + 15 * y.can; S.serce.mag = Math.round(this.taban.serce * k); S.kanat.mag = Math.round(this.taban.kanat * k); S.kanat.max = Math.round(this.taban.km * k); S.kanat.get = Math.round(this.taban.kg * k); A.pl.dgK = .85 - .13 * y.tuy; if (this.at) { this.at.removeFromParent(); this.at = null; } const c = ATKI.find(q => q[0] === y.atki); if (c) { const g = A.pl.g.head ? A.pl.g : null; if (g) this.at = atki(g, c[1]); } }
   fiyat(k) { return DUK[k][this.A.s.yk[k]] ?? null; }
-  al(k) { const A = this.A, y = A.s.yk; if (k.startsWith('a:')) { const n = k.slice(2); if (y.atkilar.includes(n)) y.atki = y.atki === n ? '' : n; else { if (A.s.jet < ATKI_F) return 0; A.s.jet -= ATKI_F; y.atkilar.push(n); y.atki = n; } } else { const f = this.fiyat(k); if (f == null || A.s.jet < f) return 0; A.s.jet -= f; y[k]++; } this.uygula(); if (k === 'can') A.hp = Math.min(A.mx, A.hp + 15); A.save(); A.ui.jet(A); A.ui.hp(A); A.audio.play('jeton', .6); A.audio.play('fis', .4, { r: 1.2 }); return 1; }
+  al(k) { const A = this.A, y = A.s.yk; if (k.startsWith('a:')) { const n = k.slice(2); if (y.atkilar.includes(n)) y.atki = y.atki === n ? '' : n; else { if (n === 'altin') { if (A.simit < ALTIN) return 0; } else { if (A.s.jet < ATKI_F) return 0; A.s.jet -= ATKI_F; } y.atkilar.push(n); y.atki = n; } } else { const f = this.fiyat(k); if (f == null || A.s.jet < f) return 0; A.s.jet -= f; y[k]++; } this.uygula(); if (k === 'can') A.hp = Math.min(A.mx, A.hp + 15); A.save(); A.ui.jet(A); A.ui.hp(A); A.audio.play('jeton', .6); A.audio.play('fis', .4, { r: 1.2 }); return 1; }
   alinir() { return Object.keys(DUK).some(k => { const f = this.fiyat(k); return f != null && f <= this.A.s.jet; }); }
   guc(w) { return (1 + .06 * Math.min(this.n, 8)) * (w === 'bomba' ? 1 : 1 + .10 * this.A.s.yk.gaga); }
   // ---------- Seri ----------
@@ -62,7 +64,7 @@ export class His {
   birak() { const e = this.tas; this.tas = null; if (e) { this.A.pl.yuk = 0; e.tutuk = 0; if (e.alive) e.savur?.(V3(), 0, 1); } }
   tasUp(dt) { const e = this.tas, A = this.A, P = A.pl; if (!e) return; this.tt += dt; if (!e.alive || A.dead || P.state !== 'fly' && P.state !== 'approach') { this.birak(); return; } if (this.tt > 8) { this.birak(); A.ui.toast('kur'); return; } const w = Math.sin(this.tt * 21) * .05; e.pos.set(P.pos.x + w, P.pos.y - .52, P.pos.z).addScaledVector(P.fwd(), -.08); e.c.copy(e.pos); e.yaw = P.yaw + .5; e.vel.copy(P.vel); if (Math.random() < dt * 3) A.fx.feathers(e.c, 1, [.8, .8, .78]); }
   // ---------- Karşılama: mermi gelirken kanat aç ----------
-  karsi(o, p) { const A = this.A; A.fx.a.add(p, V3(), [4.5, 3.4, 1.6], 1, .9, .16, 0, 0, 5); A.fx.spark(p, 10, [5, 3.4, 1.2]); A.audio.play('cinla', .9, { r: 1.45, e: .4 }); A.audio.play('can', .3, { r: 2 }); A.yavas(.2, .22); vib([12, 20, 12]); this.ekle(); this.par = Math.max(this.par, .10); A.once('krs', 6, () => A.ui.toast('krs')); if (o) { const d = o.c.clone().sub(p).normalize(); A.fx.tracer(p, o.c, [6, 4, 1.4], .04, .14); A.give(o, 46, d, 'karsi'); } }
+  karsi(o, p) { const A = this.A; A.fx.a.add(p, V3(), [3.2, 2.3, 1], .7, .34, .15, 0, 0, 1.6); A.fx.spark(p, 10, [5, 3.4, 1.2]); A.audio.play('cinla', .9, { r: 1.45, e: .4 }); A.audio.play('can', .3, { r: 2 }); A.yavas(.2, .22); vib([12, 20, 12]); this.ekle(); this.par = Math.max(this.par, .10); A.once('krs', 6, () => A.ui.toast('krs')); if (o) { const d = o.c.clone().sub(p).normalize(); A.fx.tracer(p, o.c, [6, 4, 1.4], .04, .14); A.give(o, 46, d, 'karsi'); } }
   parUp(dt) { const A = this.A, I = A.inp; this.par -= dt; this.parc -= dt; if (I.flap && !this.fo && this.parc <= 0 && !A.dead) { this.par = this.z.p + .025 * A.s.yk.tuy; this.parc = .42; } this.fo = I.flap; if (this.par > 0) for (const q of A.pr) if ((q.k === 'bum' && !q.ht || q.home || q.en) && q.p.distanceTo(A.pc) < 1.7) { if (q.k === 'bum') { q.done = 1; A.scene.remove(q.m); this.karsi(q.by, q.p); } else { this.karsi(null, q.p); q.en = 0; q.home = 0; q.me = 1; q.g = 0; q.tg = q.by || null; q.v.copy(q.by ? q.by.c.clone().sub(q.p) : A.pl.aimDir()).setLength(26); q.t = 0; q.k = q.k === 'midye' ? 'midye' : 'palamut'; } } }
   atUp(dt) { const q = this.at?.uc; if (!q) return; const P = this.A.pl, v = P.vel.length(); this.aw = (this.aw || 0) + dt * (4 + v * .8); q.forEach((m, i) => { const p = m.geometry.attributes.position, b = m.baz; for (let k = 0; k < p.count; k++) { const s = b[k * 3 + 2]; p.setX(k, b[k * 3] + Math.sin(this.aw - s * -26 + i * 1.4) * -s * .16 + i * s * -.22 - s * .1); p.setY(k, b[k * 3 + 1] + Math.sin(this.aw * 1.3 - s * -22 + i * 2) * -s * .20 + (P.state === 'fly' ? .028 - s * .30 : s * .30)); } p.needsUpdate = true; m.geometry.computeVertexNormals(); }); }
   // ---------- Vurulma ----------

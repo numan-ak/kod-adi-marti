@@ -42,7 +42,7 @@ export class Player {
   steer(dt, inp) {
     const A = this.aim, T = this.asT, soft = inp.touch || inp.pad, near = T && T.a < (soft ? .16 : .07), s = .0021 * inp.sens * (inp.zoom ? .6 : 1) * (near ? .58 : 1), v = inp.invert ? -1 : 1, moved = Math.abs(inp.mx) + Math.abs(inp.my); A.y -= inp.mx * s; A.p -= inp.my * s * v; inp.mx = inp.my = 0; const fly = this.state === 'fly';
     if (!inp.locked && !inp.touch && inp.cur) { const d = q => { const m = Math.max(0, Math.abs(q) - .22) / .78; return Math.sign(q) * m * m; }; A.y -= d(inp.cx) * 3.4 * dt; A.p = clamp(A.p - d(inp.cy) * v * 2.2 * dt, -1.2, 1.1); }
-    if (T) { const cone = soft ? (inp.fire ? .55 : .20) : inp.fire ? .13 : 0, r = soft ? (inp.fire ? 9 : 1.4) : 2.6; if (T.a < cone && !(moved > 26 && soft)) { const k = (1 - Math.exp(-r * dt)) * (1 - .5 * T.a / cone); A.y += wrapPi(T.y - A.y) * k; A.p += (T.p - A.p) * k; } }
+    if (T) { const K = this.asK ?? 1, cone = (soft ? (inp.fire ? .55 : .20) : inp.fire ? .13 : 0) * K, r = (soft ? (inp.fire ? 9 : 1.4) : 2.6) * K; if (T.a < cone && !(moved > 26 && soft)) { const k = (1 - Math.exp(-r * dt)) * (1 - .5 * T.a / cone); A.y += wrapPi(T.y - A.y) * k; A.p += (T.p - A.p) * k; } }
     if (inp.touch && !inp.aimT && Math.abs(inp.x) > .25 && !(T && inp.fire)) A.y -= inp.x * (fly ? 1.15 : .9) * dt; // tek başparmakla da oynanır: çubuk yavaşça döndürür
     A.y = wrapPi(A.y); A.p = clamp(A.p, fly ? -1.3 : -1.1, fly ? 1.15 : 1.0);
   }

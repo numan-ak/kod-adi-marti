@@ -1,5 +1,6 @@
 // Ses: gerçek kayıtlar (CC0) ve oyunun kendi besteleri. ses/ klasöründeki dosyalar derlemede gömülür
 import { clamp } from './util.js';
+import { veri, varMi, idler } from './yukle.js';
 const LOOP = { deniz: 11.5, yagmur: 13.8, kalabalik: 13.8, pervane: 2.13773 }, PRE = { deniz: .12, yagmur: .12, kalabalik: .12, pervane: .12 };
 // Müzik döngülerinin tam uzunluğu (ses/beste.py yazdırır). Aynı bölümün keşif ve çatışma parçası ölçü ölçüsüne kilitlidir
 const MUZ = { k1: 38.4, c1: 38.4, k2: 41.73913, c2: 41.73913, k3: 40, c3: 40, gizli: 20, pkanca: 27.82609, pkralice: 33.10345, pkedi: 27.09677, pdemir: 41.14286, ppoyraz: 55.38462, pjon: 45.71429, ani1: 48, ani2: 43.63636, son1: 54.85714, jenerik: 66.2069 }, TEK = ['son2'];
@@ -20,22 +21,22 @@ export class Audio {
     const s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain(); s.buffer = b; s.loop = true; s.loopEnd = 6.6; f.type = 'lowpass'; f.frequency.value = 300; f.Q.value = .3; g.gain.value = 0; s.connect(f).connect(g).connect(this.cv); s.start(); this.rz = { f: f.frequency, g: g.gain };
   }
   async loadAll() { // müzik ve çevre önce, kalanlar sonra
-    const q = [...document.querySelectorAll('script[id^="sn-"]')].map(e => [e.id.slice(3), e]).filter(x => !x[0].startsWith('k-') && !MUZ[x[0]] && !TEK.includes(x[0])), pr = n => LOOP[n] ? 1 : 0; q.sort((a, b) => pr(a[0]) - pr(b[0])); await this.muz(); await this.dec(q); this.hazir = 1; this.speak(this.lang);
+    const q = idler('sn-').map(k => k.slice(3)).filter(x => !x.startsWith('k-') && !MUZ[x] && !TEK.includes(x)), pr = n => LOOP[n] ? 1 : 0; q.sort((a, b) => pr(a) - pr(b)); await this.muz(); await this.dec(q); this.hazir = 1; this.speak(this.lang);
   }
   // Müzik: yalnız sıradaki parçalar bellekte durur, gerisi atılır
   bolum(L) { if (L.join() === this.want.join()) return; this.want = L; if (this.c) this.muz(); }
   async muz() {
     for (const n in this.B) if ((MUZ[n] || TEK.includes(n)) && !this.want.includes(n) && !(this.M[n]?.v > 0)) { delete this.B[n]; this.kes(n); }
-    await this.dec(this.want.filter(n => !this.B[n]).map(n => [n, document.getElementById('sn-' + n)]).filter(x => x[1]), () => true);
+    await this.dec(this.want.filter(n => !this.B[n] && varMi('sn-' + n)), () => true);
   }
   kes(n) { const o = this.M[n]; if (o) { try { o.s.stop(); } catch { } delete this.M[n]; } }
   cal(n) { const c = this.c, L = MUZ[n], s = c.createBufferSource(), g = c.createGain(); s.buffer = this.B[n]; s.loop = true; s.loopStart = .15; s.loopEnd = .15 + L; g.gain.value = 0; s.connect(g).connect(this.duck); const es = { k: 'c', c: 'k' }[n[0]] + n[1], q = /^[kc][123]$/.test(n) && this.M[es]?.t0, t = c.currentTime + .05, t0 = q || t; s.start(t, .15 + (q ? (t - q) % L : 0)); return this.M[n] = { s, g: g.gain, v: 0, t0, off: 0 }; }
   tek(n, v = 1) { this.sus = 1; const s = this.play(n, v, { to: this.mu, j: 0 }); this.tk = s; if (s) s.onended = () => { if (this.tk === s) this.tk = null; }; return s ? s.buffer.duration : 0; }
   agir(k) { if (this.c && k !== this.ag) { this.ag = k; this.lf.frequency.setTargetAtTime(k ? 620 : 20000, this.c.currentTime, k ? .05 : .22); } }
   // Konuşmalar: yalnız seçili dil açılır, öteki dilin sesleri bellekten atılır
-  async speak(l) { this.lang = l; if (!this.hazir || this.kon === l) return; this.kon = l; for (const n in this.B) if (n.startsWith('k-') && !n.startsWith('k-' + l)) delete this.B[n]; await this.dec([...document.querySelectorAll(`script[id^="sn-k-${l}-"]`)].map(e => [e.id.slice(3), e]), () => this.kon === l); }
+  async speak(l) { this.lang = l; if (!this.hazir || this.kon === l) return; this.kon = l; for (const n in this.B) if (n.startsWith('k-') && !n.startsWith('k-' + l)) delete this.B[n]; await this.dec(idler(`sn-k-${l}-`).map(k => k.slice(3)), () => this.kon === l); }
   async dec(q, ok = () => true) {
-    const one = async ([n, e]) => { try { const s = atob(e.textContent), u = new Uint8Array(s.length); for (let i = 0; i < u.length; i++) u[i] = s.charCodeAt(i); const b = await this.c.decodeAudioData(u.buffer); if (!ok()) return; this.B[n] = b; if (LOOP[n]) this.loop(n); } catch { } };
+    const one = async n => { try { const u = await veri('sn-' + n); const b = await this.c.decodeAudioData(u.buffer); if (!ok()) return; this.B[n] = b; if (LOOP[n]) this.loop(n); } catch { } };
     const w = async () => { while (q.length && ok()) await one(q.shift()); }; await Promise.all([w(), w(), w()]);
   }
   loop(n) { const c = this.c, b = this.B[n], s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain(); s.buffer = b; s.loop = true; s.loopStart = PRE[n]; f.type = 'lowpass'; f.Q.value = .3; f.frequency.value = { deniz: 1100, yagmur: 3000, kalabalik: 750, pervane: 1300 }[n]; s.loopEnd = s.loopStart + LOOP[n]; g.gain.value = 0; s.connect(f).connect(g).connect(this.cv); s.start(); this.N[n] = { s, g: g.gain, r: s.playbackRate, v: 0 }; }
@@ -47,13 +48,15 @@ export class Audio {
   far(d) { return this.loc(d)[0]; }
   // name: 'marti' gibi; numaralı çeşitler arasından art arda aynı olmayanı seçer
   play(name, v = 1, o = {}) {
-    if (!this.c || this.held) return null; let k = name; if (!this.B[k]) { const a = this.cnt[name] ??= (() => { let i = 1; while (document.getElementById('sn-' + name + i)) i++; return { n: i - 1, l: 0 }; })(); if (!a.n) return null; let i = 1 + Math.random() * a.n | 0; if (a.n > 1 && i === a.l) i = i % a.n + 1; a.l = i; k = name + (o.n || i); } const b = this.B[k]; if (!b) return null;
+    if (!this.c || this.held) return null; let k = name; if (!this.B[k]) { const a = this.cnt[name] ??= (() => { let i = 1; while (varMi('sn-' + name + i)) i++; return { n: i - 1, l: 0 }; })(); if (!a.n) return null; let i = 1 + Math.random() * a.n | 0; if (a.n > 1 && i === a.l) i = i % a.n + 1; a.l = i; k = name + (o.n || i); } const b = this.B[k]; if (!b) return null;
     const [at, pan, dist] = this.loc(o.d); const vol = v * at; if (vol < .012) return null; const c = this.c, t = c.currentTime + (o.w || 0), s = c.createBufferSource(), g = c.createGain(); s.buffer = b; s.playbackRate.value = (o.r || 1) * (1 + (Math.random() - .5) * (o.j ?? .08)); g.gain.value = vol; let n = s; if (dist > 12) { const f = c.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = Math.max(700, 15000 / (1 + (dist - 12) / 9)); n = n.connect(f); } if (pan && c.createStereoPanner) { const p = c.createStereoPanner(); p.pan.value = pan; n = n.connect(p); } n.connect(g); g.connect(o.to || this.fx); if (o.e) { const e = c.createGain(); e.gain.value = o.e; g.connect(e); e.connect(this.rv); } s.start(t); if (o.t) { g.gain.setValueAtTime(vol, t + o.t); g.gain.linearRampToValueAtTime(0, t + o.t + .12); s.stop(t + o.t + .15); } return s;
   }
   tone(type, f0, f1, dur, v, w = 0) { if (!this.c || this.held) return; const c = this.c, t = c.currentTime + w, o = c.createOscillator(), g = c.createGain(); o.type = type; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(Math.max(20, f1), t + dur); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + .004); g.gain.exponentialRampToValueAtTime(.0006, t + dur); o.connect(g).connect(this.fx); o.start(t); o.stop(t + dur + .02); }
   flap(k = 1) { this.play('kanat', .34 * k, { n: 1, r: .86, j: .2 }); }
   splash(k) { this.play('sicrat', clamp(.25 + k * .6), { r: 1.12 - k * .22, e: .15 }); }
   cry(v = .3, n = 3, pit = 1, d) { this.play('marti', clamp(v * 2.4), { r: pit, d, n: n > 3 ? 1 : n === 1 ? 2 + (Math.random() * 4 | 0) : undefined, e: .35 }); }
+  // Seslendirilmemiş replik: konuşan kuşun kısa, yumuşak mırıltısı
+  mir(p) { this.play('marti', .17, { r: p * .92, n: 2 + (Math.random() * 3 | 0), t: .34, e: .3, to: this.vo }); }
   pain(d) { this.play('marti', .5, { r: .82, d, n: 4 + (Math.random() * 2 | 0), t: .28, e: .2 }); }
   horn(v) { if (v > .02) this.play('vapur', clamp(v * 4), { r: .42, e: .8, j: .02 }); }
   bell(v) { this.play('can', v * 2.6, { r: 1.25 }); this.play('can', v * 2, { r: 1.25, w: .36 }); }

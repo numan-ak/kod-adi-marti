@@ -1,15 +1,16 @@
 # Kod Adı Martı
 
-İstanbul'da geçen, tarayıcıda çalışan 3B ajan oyunu. Teşkilatı satan usta ajan Jonathan'a karşı tek başına bir martı. Üç bölüm, on görev, altı boss, oynanabilen beş anı, sekiz saklı mektup, Nuri'nin yükseltme tezgâhı, üç zorluk seviyesi ve silahsız bir son uçuş.
+İstanbul'da geçen, tarayıcıda çalışan 3B ajan oyunu. Teşkilatı satan usta ajan Jonathan'a karşı tek başına bir martı. Üç bölüm, on görev, altı boss, oynanabilen beş anı, sekiz saklı mektup, Nuri'nin yükseltme tezgâhı, açılışta seçilen üç zorluk seviyesi (Hikâye'de tam nişan yardımı, Normal ve Zor'da silah menzili), görev başına üç simitlik ustalık puanı, oyun bitince açılan boss yarışı ve silahsız bir son uçuş.
 
 **[▶ Tarayıcıda oyna](https://numan-ak.github.io/kod-adi-marti/)**
 
-![Oyundan bir kare](og.jpg)
+[![Oyundan bir kare, tıklayınca tanıtım videosu](og.jpg)](tanitim.mp4)
 
 ## Çalıştırma
 
-* `index.html` tek başına yeter, çift tıklayınca açılır. Sunucu gerekmez.
-* GitHub Pages: dosyayı deponun köküne koy, Settings, Pages bölümünden yayını aç.
+* `index.html` varlıkları `assets` ve `ses` klasörlerinden indirir, bir sunucu ister: `npx serve` ya da `python3 -m http.server`. Telefonda açılış yaklaşık 6 MB, bilgisayarda 10 MB; müzik ve konuşmalar oynarken iner.
+* Çift tıklayınca açılan tek dosya için `npm run tek`, çıktı `tek/index.html`.
+* GitHub Pages: depo olduğu gibi yayınlanır, Settings, Pages bölümünden yayını aç.
 * Siteye gömmek için: `<iframe src="kod-adi-marti/index.html" allow="fullscreen; gamepad; autoplay; pointer-lock" style="width:100%;height:80vh;border:0"></iframe>`. `sandbox` kullanıyorsan `allow-scripts allow-same-origin allow-pointer-lock` ekle. Fare kilidi yoksa oyun imlecin olduğu yere ateş eder.
 
 ## Kontroller
@@ -26,13 +27,14 @@
 | Tekerlek | Silah adına dokun | Silah değiştir |
 | Sağ tuş | | Yakınlaş |
 
-Oyun kolu da desteklenir. Telefonda oyun kendiliğinden yatay açılır; tarayıcı yönü kilitleyemiyorsa (iPhone) sayfa kendini çevirir. iPhone'da tam ekran için Paylaş, Ana Ekrana Ekle.
+Duraklatma menüsünde fotoğraf modu var: kamerayı çevir, kareyi kaydet. Oyun kolu da desteklenir. Telefonda oyun kendiliğinden yatay açılır; tarayıcı yönü kilitleyemiyorsa (iPhone) sayfa kendini çevirir. iPhone'da tam ekran için Paylaş, Ana Ekrana Ekle.
 
 ## Geliştirme
 
-* `npm install`, `npm run build`. Kaynak `src`, varlıklar `assets` klasöründe.
+* `npm install`, `npm run build`. Kaynağı değiştirince `index.html` yeniden üretilmeli. Kaynak `src`, varlıklar `assets` klasöründe.
 * `src/hikaye.js`: görevler, diyaloglar, hava. Yeni görev eklemek için burası yeterli.
 * `src/ajan.js`: can, silahlar, görev akışı. `src/dusman.js`: düşmanlar ve patronlar. `src/dunya.js`: siperler, mermi ışınları, bölüm alanları.
+* `src/yukle.js`: varlıkların indirilmesi. `assets/tex/k` telefonlar için küçültülmüş dokular.
 * `src/his.js`: seri, karşılama, kapıp fırlatma, mermi izleri, parçalanan sandıklar, tezgâh fiyatları, zorluk çarpanları.
 * `src/boss.js`: Karga Kraliçe, Tekir Paşa, Demir Kanat, Poyraz. `src/ani.js`: oynanan anılar ve son uçuş. `src/sahne.js`: kapanış sahnesi. `src/ekran.js`: telefonda yatay ekran. `src/player.js`: uçuş, yürüyüş, kamera, nişan yardımı.
 * `ses/`: ses kayıtları ve müzik. `ses/beste.py` müzikleri notadan üretir, `ses/elevenlabs.mjs` kendi ElevenLabs anahtarınla konuşmaları seslendirir (replikler `ses/replikler.json`).

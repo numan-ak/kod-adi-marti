@@ -5,7 +5,8 @@
   "description": "İstanbul üzerinde bir martı: tarayıcıda çalışan 3B uçuş oyunu",
   "type": "module",
   "scripts": {
-    "build": "node build.mjs"
+    "build": "node build.mjs",
+    "tek": "node build.mjs tek"
   },
   "devDependencies": {
     "three": "0.188.0",

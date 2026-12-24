@@ -12,15 +12,17 @@ const evU = layout.edge.map(e => e[0]), ev = u => { const k = clamp((u - evU[0])
 export { ev };
 
 // ---------- Paket açma ----------
-const bytes = id => { const s = atob(document.getElementById(id).textContent.trim()), a = new Uint8Array(s.length); for (let i = 0; i < a.length; i++) a[i] = s.charCodeAt(i); return a; };
+import { veri, varMi, sayac, sayacBit } from './yukle.js';
+const dok = (low, l, s) => { const k = 'tk-' + l + s; return low && varMi(k) ? k : 'tx-' + l + s; };
 export async function unpack(id) {
-  const b = await new Response(new Blob([bytes(id)]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer(), n = new DataView(b).getUint32(0, true), H = JSON.parse(new TextDecoder().decode(new Uint8Array(b, 4, n))), base = 4 + n, out = {};
+  const b = await new Response(new Blob([await veri(id)]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer(), n = new DataView(b).getUint32(0, true), H = JSON.parse(new TextDecoder().decode(new Uint8Array(b, 4, n))), base = 4 + n, out = {};
   for (const k in H) { if (k === '_') { out._ = H._; continue; } const h = H[k], o = []; let p = base + h.o; for (const l of h.b) { o.push(p); p += l; } const q = new Uint16Array(b, o[0], h.v * 3), P = new Float32Array(h.v * 3); for (let i = 0; i < h.v; i++) for (let j = 0; j < 3; j++) P[i * 3 + j] = h.lo[j] + q[i * 3 + j] / 65535 * h.sc[j]; const t = new Uint16Array(b, o[2], h.v * 2), T = new Float32Array(h.v * 2); for (let i = 0; i < T.length; i++) T[i] = t[i] / 2048;
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(P, 3)); g.setAttribute('tuv', new THREE.BufferAttribute(T, 2)); g.setAttribute('normal', new THREE.BufferAttribute(new Int8Array(b, o[3], h.v * 3), 3, true)); g.setAttribute('col', new THREE.BufferAttribute(new Uint8Array(b, o[4], h.v * 4), 4, true)); g.setAttribute('inf', new THREE.BufferAttribute(new Uint8Array(b, o[5], h.v * 4), 4)); if (o.length > 6) { g.setAttribute('si', new THREE.BufferAttribute(new Uint8Array(b, o[6], h.v * 4), 4)); g.setAttribute('sw', new THREE.BufferAttribute(new Uint8Array(b, o[7], h.v * 4), 4, true)); } g.setIndex(new THREE.BufferAttribute(new Uint32Array(b, o[1], h.i), 1)); out[k] = g; }
   return out;
 }
 async function texArrays(size, aniso) {
-  const mk = async (s, srgb) => { const D = new Uint8Array(size * size * 4 * LAY.length), c = document.createElement('canvas'); c.width = c.height = size; const g = c.getContext('2d', { willReadFrequently: true }); for (let l = 0; l < LAY.length; l++) { const url = URL.createObjectURL(new Blob([bytes('tx-' + LAY[l] + s)], { type: 'image/webp' })), im = new Image(); im.src = url; await im.decode(); URL.revokeObjectURL(url); g.drawImage(im, 0, 0, size, size); const d = g.getImageData(0, 0, size, size).data, R = size * 4, o = l * size * R; for (let y = 0; y < size; y++) D.set(d.subarray(y * R, y * R + R), o + (size - 1 - y) * R); } const t = new THREE.DataArrayTexture(D, size, size, LAY.length); t.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.generateMipmaps = true; t.anisotropy = aniso; t.needsUpdate = true; return t; }; return [await mk('_a', true), await mk('_b', false)];
+  const in_ = {}; for (const s of ['_a', '_b']) for (const l of LAY) in_[l + s] = veri(dok(size < 1000, l, s)); Object.values(in_).forEach(p => p.catch(() => { }));
+  const mk = async (s, srgb) => { const D = new Uint8Array(size * size * 4 * LAY.length), c = document.createElement('canvas'); c.width = c.height = size; const g = c.getContext('2d', { willReadFrequently: true }); for (let l = 0; l < LAY.length; l++) { const url = URL.createObjectURL(new Blob([await in_[LAY[l] + s]], { type: 'image/webp' })), im = new Image(); im.src = url; await im.decode(); URL.revokeObjectURL(url); g.drawImage(im, 0, 0, size, size); const d = g.getImageData(0, 0, size, size).data, R = size * 4, o = l * size * R; for (let y = 0; y < size; y++) D.set(d.subarray(y * R, y * R + R), o + (size - 1 - y) * R); } const t = new THREE.DataArrayTexture(D, size, size, LAY.length); t.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.generateMipmaps = true; t.anisotropy = aniso; t.needsUpdate = true; return t; }; return [await mk('_a', true), await mk('_b', false)];
 }
 
 // ---------- Malzeme ----------
@@ -44,7 +46,7 @@ function material(ta, tb, o = {}) {
 
 const PAL = { top: [0x3d5170, 0x6b4640, 0x767a66, 0xa64a3a, 0x33383f, 0x8b939d, 0x56765f, 0xcfc3ab, 0x97744f, 0xd9d4ca, 0x46689a, 0x7a4759, 0x2a2d32], kot: [0x7f9ac4, 0x4f648c, 0x3a4458, 0x8fa6c6, 0x2c2f36], bot: [0x23262c, 0x2f3d55, 0x4a4640, 0x3a3430, 0x55606b, 0x1c1c1f] };
 export class Meydan {
-  static async load(low, hi) { const [a, b, c, T] = await Promise.all([unpack('pk-eminonu'), unpack('pk-life'), unpack('pk-insan'), texArrays(low ? 512 : 1024, low ? 4 : 8)]); const m = new Meydan(a, b, T, low); m.In = c; return m; }
+  static async load(low, hi, f) { sayac(['pk-eminonu', 'pk-life', 'pk-insan', ...['_a', '_b'].flatMap(s => LAY.map(l => dok(low, l, s)))], f); const [a, b, c, T] = await Promise.all([unpack('pk-eminonu'), unpack('pk-life'), unpack('pk-insan'), texArrays(low ? 512 : 1024, low ? 4 : 8)]); sayacBit(); const m = new Meydan(a, b, T, low); m.In = c; return m; }
   constructor(E, Lf, [ta, tb], low) { this.E = E; this.Lf = Lf; this.low = low; this.ta = ta; this.tb = tb; this.mat = material(ta, tb); this.g = []; this.t = 0; }
   // Duran sahne: dünya konumuna taşı, parçalara böl, uçuş çarpışma ızgarasına işle
   build(scene) {
