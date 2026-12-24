@@ -10,9 +10,10 @@ const SES = {
   jon: '',   // Jonathan: 60'larında, tok, ağır, babacan ama tehditkâr
   nuri: '',  // Simitçi Nuri: 55, İstanbul esnafı, sıcak, kısık sesli
   kanca: '', // Kanca: kalın, hırıltılı, kabadayı
+  poy: '', // Poyraz: genç, sert, içi kırık
   genc: ''   // Yavru: ince, çocuk tonunda, meraklı
 };
-const AYAR = { sen: .5, jon: .45, nuri: .4, kanca: .4, genc: .5 };
+const AYAR = { sen: .5, jon: .45, nuri: .4, kanca: .4, genc: .5, poy: .45 };
 // ses/efekt içindeki kayıtların yerine geçer (dosya adı, tarif, süre)
 const EFEKT = [
   ['tabanca', 'Small suppressed .22 pistol, single dry shot, close, outdoor, no music', 1], ['seri', 'Compact 9mm submachine gun, one single shot, punchy, close, outdoor', .6], ['roket', 'Shoulder rocket launcher firing, heavy whoosh with low thump, outdoor city square', 2],

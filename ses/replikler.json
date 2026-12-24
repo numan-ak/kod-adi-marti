@@ -364,5 +364,83 @@
   "kim": "nuri",
   "tr": "Martı? Ses ver. Sana sıcak simit ayırdım.",
   "en": "Gull? Talk to me. I saved you a warm simit."
+ },
+ {
+  "id": "py_1",
+  "kim": "poy",
+  "tr": "Geçemezsin beni!",
+  "en": "You will never catch me!"
+ },
+ {
+  "id": "py_2",
+  "kim": "sen",
+  "tr": "İzle.",
+  "en": "Watch me."
+ },
+ {
+  "id": "py_3",
+  "kim": "poy",
+  "tr": "Kanadım! Martı!",
+  "en": "My wing! Gull!"
+ },
+ {
+  "id": "py_4",
+  "kim": "sen",
+  "tr": "Tuttum seni.",
+  "en": "I have got you."
+ },
+ {
+  "id": "py_5",
+  "kim": "poy",
+  "tr": "Bir gün ben de seni tutarım.",
+  "en": "One day I will catch you."
+ },
+ {
+  "id": "sn_1",
+  "kim": "jon",
+  "tr": "Ağır mıyım?",
+  "en": "Am I heavy?"
+ },
+ {
+  "id": "sn_2",
+  "kim": "sen",
+  "tr": "Hayır usta. Hiç.",
+  "en": "No, master. Not at all."
+ },
+ {
+  "id": "sn_3",
+  "kim": "jon",
+  "tr": "Beni uçarken hatırla.",
+  "en": "Remember me flying."
+ },
+ {
+  "id": "sn_4",
+  "kim": "jon",
+  "tr": "Bak evlat. Şafak.",
+  "en": "Look, kid. Dawn."
+ },
+ {
+  "id": "sn_5",
+  "kim": "sen",
+  "tr": "Usta?",
+  "en": "Master?"
+ },
+ {
+  "id": "py_6",
+  "kim": "poy",
+  "tr": "Beni de o büyüttü Martı. Onu bırakamam.",
+  "en": "He raised me too, Gull. I cannot leave him."
+ },
+ {
+  "id": "py_7",
+  "kim": "poy",
+  "tr": "Bu sefer de sen tuttun.",
+  "en": "You caught me again."
+ },
+ {
+  "id": "py_8",
+  "kim": "poy",
+  "tr": "Git. O hâlâ ufka bakıyor.",
+  "en": "Go. He still looks at the horizon."
  }
 ]
