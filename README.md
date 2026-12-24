@@ -41,5 +41,6 @@ Oyun kolu da desteklenir. Telefonda oyun yatay ekranda oynanır.
 * Three.js (MIT), Sofia Sans (SIL OFL).
 * İnsanlar MakeHuman projesinin CC0 lisanslı taban modeli, iskeleti ve yürüyüş kaydı üzerine kuruldu. Kıyafetler Blender kumaş simülasyonuyla giydirildi.
 * Ses efektleri CC0: [Kenney](https://kenney.nl), [OpenGameArt](https://opengameart.org) katkıcıları, `game-sound-effects` paketi üzerinden.
+* Konuşmalar [elevenlabs.io](https://elevenlabs.io) ile üretildi (ücretsiz plan, ticari kullanım dışı). `ses/konusma` MIT lisansına dâhil değildir.
 * Müzik bu oyun için yazıldı, FluidR3 GM (MIT) çalgılarıyla seslendirildi.
 * Dükkân adları uydurmadır. Kod MIT lisanslıdır.

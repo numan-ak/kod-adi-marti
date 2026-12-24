@@ -33,7 +33,7 @@ const opt = { lang: (navigator.language || 'tr').startsWith('tr') ? 'tr' : 'en',
 const hq = new URLSearchParams(location.search), Q = { high: { mirror: .55, shadow: 2048, shadowR: 130, atlas: 512, pr: 1.75, post: 1, envEvery: 3, hi: 1 }, mid: { mirror: .4, shadow: 1024, shadowR: 90, atlas: 512, pr: 1.25, post: 1, envEvery: 5, hi: 1 }, low: { low: 1, mirror: coarse ? .3 : .25, shadow: 1024, shadowR: 60, atlas: 256, pr: 1.25, post: 0, envEvery: 9, hi: 0 } };
 let lv = hq.get('q') || opt.q; if (!Q[lv]) lv = coarse ? 'low' : (navigator.hardwareConcurrency || 4) >= 8 ? 'high' : 'mid'; const q = Q[lv];
 if (hq.get('lang')) opt.lang = hq.get('lang') === 'en' ? 'en' : 'tr';
-const ui = new UI(opt), audio = new Audio(); audio.sfx = opt.sfx; audio.music = opt.music;
+const ui = new UI(opt), audio = new Audio(); audio.lang = ui.lang; audio.sfx = opt.sfx; audio.music = opt.music;
 
 const next = () => new Promise(r => document.hidden ? setTimeout(r, 0) : requestAnimationFrame(() => setTimeout(r, 0)));
 let this_ = 0; const step = async i => { $('#ag').style.setProperty('--p', Math.min(1, ((this_ += 1) + .5) / 7)); $('#lp').textContent = ui.t.loads[i]; await next(); };

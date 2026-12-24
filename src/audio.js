@@ -13,8 +13,13 @@ export class Audio {
     this.nextGull = 3; this.nextHorn = 12; this.loadAll();
   }
   async loadAll() { // müzik ve çevre önce, kalanlar sonra
-    const q = [...document.querySelectorAll('script[id^="sn-"]')].map(e => [e.id.slice(3), e]), pr = n => n === 'kesif' || LOOP[n] ? 0 : n.startsWith('k-') ? 2 : 1; q.sort((a, b) => pr(a[0]) - pr(b[0])); const one = async ([n, e]) => { try { const s = atob(e.textContent), u = new Uint8Array(s.length); for (let i = 0; i < u.length; i++) u[i] = s.charCodeAt(i); this.B[n] = await this.c.decodeAudioData(u.buffer); if (LOOP[n]) this.loop(n); } catch { } };
-    const w = async () => { while (q.length) await one(q.shift()); }; await Promise.all([w(), w(), w()]);
+    const q = [...document.querySelectorAll('script[id^="sn-"]')].map(e => [e.id.slice(3), e]).filter(x => !x[0].startsWith('k-')), pr = n => n === 'kesif' || LOOP[n] ? 0 : 1; q.sort((a, b) => pr(a[0]) - pr(b[0])); await this.dec(q); this.hazir = 1; this.speak(this.lang);
+  }
+  // Konuşmalar: yalnız seçili dil açılır, öteki dilin sesleri bellekten atılır
+  async speak(l) { this.lang = l; if (!this.hazir || this.kon === l) return; this.kon = l; for (const n in this.B) if (n.startsWith('k-') && !n.startsWith('k-' + l)) delete this.B[n]; await this.dec([...document.querySelectorAll(`script[id^="sn-k-${l}-"]`)].map(e => [e.id.slice(3), e]), () => this.kon === l); }
+  async dec(q, ok = () => true) {
+    const one = async ([n, e]) => { try { const s = atob(e.textContent), u = new Uint8Array(s.length); for (let i = 0; i < u.length; i++) u[i] = s.charCodeAt(i); const b = await this.c.decodeAudioData(u.buffer); if (!ok()) return; this.B[n] = b; if (LOOP[n]) this.loop(n); } catch { } };
+    const w = async () => { while (q.length && ok()) await one(q.shift()); }; await Promise.all([w(), w(), w()]);
   }
   loop(n) { const c = this.c, b = this.B[n], mus = !PRE[n], s = c.createBufferSource(), g = c.createGain(); s.buffer = b; s.loop = true; s.loopStart = mus ? .15 : PRE[n]; s.loopEnd = s.loopStart + LOOP[n]; g.gain.value = 0; s.connect(g); g.connect(mus ? this.duck : this.fx); const o = { s, g: g.gain, r: s.playbackRate, v: 0 }; // aynı tempodaki iki parça ölçü ölçüsüne kilitli başlar
     const T0 = this.T0 ??= c.currentTime + .1, el = Math.max(0, c.currentTime + .06 - T0) % LOOP[n]; s.start(Math.max(T0, c.currentTime + .06), s.loopStart + el); this.N[n] = o; }
