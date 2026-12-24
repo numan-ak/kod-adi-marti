@@ -42,21 +42,25 @@ export const ZONES = [
 export const P1 = (u, v, h = 0) => { const [x, z] = toW(u, v); return { x, z, b: 2.2, h }; }, P2 = (x, z, h = 0) => ({ x: 21 + x, z: -363 + z * .66, b: 37, h, gal: 1 }), P3 = (x, z, h = 0) => ({ x: 1583 + x, z: -68 + z, b: 2.4, h });
 export const HOMES = [{ ...P1(40, 69), b: 24, roof: 1 }, { x: 40, z: -327, b: 56, roof: 1 }, { x: 1786, z: -52, b: 4 }];
 
+// Parçalanan sandık: köşeleri yerin altına çekilir, çarpışma da onunla gider. onar() hepsini geri getirir
+const kirik = [];
+export function kirilir(b) { const i = covers.indexOf(b); if (i < 0 || !b.mesh) return false; covers.splice(i, 1); const p = b.mesh.geometry.attributes.position, a = b.v0 * 3; b.sak = p.array.slice(a, a + b.vn * 3); for (let k = 0; k < b.vn; k++) p.setXYZ(b.v0 + k, b.x, b.y - 40, b.z); p.needsUpdate = true; kirik.push(b); return true; }
+export function onar() { for (const b of kirik) { const p = b.mesh.geometry.attributes.position; p.array.set(b.sak, b.v0 * 3); p.needsUpdate = true; b.sak = null; b.hs = 0; covers.push(b); } kirik.length = 0; }
 export class Yer { // zemin yüksekliği ölçümü ve siperlerin kurulması
   constructor(G) { this.G = G; }
   y(p) { const { G } = this; const tops = p.gal ? [surface(p.x, p.z) + 1.5, 42] : p.roof ? [p.b + 12] : [p.b + 1.6, p.b + 5]; for (const t of tops) { G.c = null; G.gather(p.x, t - 3, p.z, undefined, 2.2); const h = G.down(p.x, p.z, t, t - 16); if (h) return h.y; } return Math.max(p.b, surface(p.x, p.z)); }
   build(scene, mat) {
     const K = kinds(), names = Object.keys(K), r = rng(404), L = [[], [], []]; const near = (a, x, z, R) => a.some(q => Math.hypot(q[0] - x, q[1] - z) < R);
     const busy = [...props.seats.map(s => [...toW(s[0], s[1]), 1.9]), ...props.stalls.map(s => [...toW(s[0], s[1]), 3]), ...props.trees.map(t => [...toW(t[0], t[1]), 2.8]), ...props.lamps.map(l => [...toW(l[0], l[2]), 1.4])];
-    const put = (ch, p, k, rot) => { const q = K[k], y = this.y(p), g = q.g.clone(); g.applyMatrix4(new THREE.Matrix4().makeRotationY(rot).setPosition(p.x, y - .02, p.z)); L[ch].push(g); covers.push({ x: p.x, y: y - .1, z: p.z, w: q.w, h: q.h + .1, d: q.d, rot, ch, k }); };
+    const put = (ch, p, k, rot) => { const q = K[k], y = this.y(p), g = q.g.clone(); g.applyMatrix4(new THREE.Matrix4().makeRotationY(rot).setPosition(p.x, y - .02, p.z)); L[ch].push(g); covers.push({ x: p.x, y: y - .1, z: p.z, w: q.w, h: q.h + .1, d: q.d, rot, ch, k, i: L[ch].length - 1, vn: g.attributes.position.count, ev: ev_ }); }; let ev_ = 0;
     // Eminönü: meydana serpilmiş sandık ve bariyerler
     for (let i = 0, n = 0; i < 900 && n < 30; i++) { const u = -48 + r() * 150, v = 9 + r() * 20, [x, z] = toW(u, v); if (busy.some(b => Math.hypot(b[0] - x, b[1] - z) < b[2]) || near(covers.map(c => [c.x, c.z]), x, z, 4.6)) continue; put(0, P1(u, v), names[n % 5], r() * 3.14); n++; }
     // Galata: kulenin eteğinde halka düzeninde
     for (let i = 0; i < 20; i++) { const a = i * 2.4, R = 5 + Math.sqrt(i / 20) * 16.5, x = 1 + Math.cos(a) * R, z = 6 + Math.sin(a) * R * .8; if (Math.hypot(x, z * .66 + 15.5) < 12 || z > 20) continue; put(1, P2(x, z), names[(i * 2 + 1) % 5], a * 1.7); }
     // Kız Kulesi: ada çevresinde
     for (let i = 0; i < 15; i++) { const a = i / 15 * 6.283 + .2, R = 17.2 + (i % 3 - 1) * 1.5; put(2, P3(Math.cos(a) * R, Math.sin(a) * R), names[i % 5], a); }
-    this.nest(HOMES[0], put, 0); this.nest(HOMES[1], put, 1); this.nest(HOMES[2], put, 2);
-    L.forEach(a => { const m = new THREE.Mesh(mergeGeometries(a), mat); m.castShadow = m.receiveShadow = true; scene.add(m); });
+    ev_ = 1; this.nest(HOMES[0], put, 0); this.nest(HOMES[1], put, 1); this.nest(HOMES[2], put, 2);
+    L.forEach((a, ch) => { const m = new THREE.Mesh(mergeGeometries(a), mat); const of = []; let n = 0; for (const g of a) { of.push(n); n += g.attributes.position.count; } for (const c of covers) if (c.ch === ch) { c.mesh = m; c.v0 = of[c.i]; } m.castShadow = m.receiveShadow = true; scene.add(m); });
     this.G = new this.G.constructor(scene, this.G.fer || []); return this.G;
   }
   // Güvenli ev: yuva, anten, mühimmat sandığı

@@ -1,6 +1,6 @@
 # Kod Adı Martı
 
-İstanbul'da geçen, tarayıcıda çalışan 3B ajan oyunu. Teşkilatı satan usta ajan Jonathan'a karşı tek başına bir martı. Üç bölüm, on görev, altı boss, oynanabilen beş anı, sekiz saklı mektup ve silahsız bir son uçuş.
+İstanbul'da geçen, tarayıcıda çalışan 3B ajan oyunu. Teşkilatı satan usta ajan Jonathan'a karşı tek başına bir martı. Üç bölüm, on görev, altı boss, oynanabilen beş anı, sekiz saklı mektup, Nuri'nin yükseltme tezgâhı, üç zorluk seviyesi ve silahsız bir son uçuş.
 
 **[▶ Tarayıcıda oyna](https://numan-ak.github.io/kod-adi-marti/)**
 
@@ -18,10 +18,10 @@
 | --- | --- | --- |
 | Fare | Sağda sürükle | Bak, nişan al |
 | W A S D | Sol çubuk | Uç ya da yürü, bırakınca havada asılı kal |
-| Boşluk | Ok düğmesi | Yüksel, yerden havalan |
+| Boşluk | Ok düğmesi | Yüksel, yerden havalan. Mermi gelirken basarsan geri çevirir |
 | Shift | Çift ok | Basılı tut: hızlan, çarp. Kısa bas: takla, o an mermi işlemez |
 | F | | Gaga. Gizli görevde arkadan tek vuruş |
-| E | Turuncu düğme | Tek akıllı tuş: kon, siper al, simit kap |
+| E | Turuncu düğme | Tek akıllı tuş: kon, siper al, simit kap, havada sersem martıyı kapıp fırlat |
 | Sol tuş | Kırmızı düğme | Ateş, dibindeyse gaga |
 | Tekerlek | Silah adına dokun | Silah değiştir |
 | Sağ tuş | | Yakınlaş |
@@ -33,6 +33,7 @@ Oyun kolu da desteklenir. Telefonda oyun kendiliğinden yatay açılır; tarayı
 * `npm install`, `npm run build`. Kaynak `src`, varlıklar `assets` klasöründe.
 * `src/hikaye.js`: görevler, diyaloglar, hava. Yeni görev eklemek için burası yeterli.
 * `src/ajan.js`: can, silahlar, görev akışı. `src/dusman.js`: düşmanlar ve patronlar. `src/dunya.js`: siperler, mermi ışınları, bölüm alanları.
+* `src/his.js`: seri, karşılama, kapıp fırlatma, mermi izleri, parçalanan sandıklar, tezgâh fiyatları, zorluk çarpanları.
 * `src/boss.js`: Karga Kraliçe, Tekir Paşa, Demir Kanat, Poyraz. `src/ani.js`: oynanan anılar ve son uçuş. `src/sahne.js`: kapanış sahnesi. `src/ekran.js`: telefonda yatay ekran. `src/player.js`: uçuş, yürüyüş, kamera, nişan yardımı.
 * `ses/`: ses kayıtları ve müzik. `ses/beste.py` müzikleri notadan üretir, `ses/elevenlabs.mjs` kendi ElevenLabs anahtarınla konuşmaları seslendirir (replikler `ses/replikler.json`).
 * `blender` klasöründeki betikler meydanı, insanları ve kediyi üretir.

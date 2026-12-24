@@ -30,7 +30,7 @@ import { sdf, surface, ground, ll } from './geo.js';
 import { E as EK, coarse, onSize, measure, px, ios, app } from './ekran.js';
 
 const $ = s => document.querySelector(s);
-const opt = { lang: (navigator.language || 'tr').startsWith('tr') ? 'tr' : 'en', sfx: true, music: true, q: 'auto', inv: false, sens: 1, amb: 1, ...store.get('marti.opt', {}) };
+const opt = { lang: (navigator.language || 'tr').startsWith('tr') ? 'tr' : 'en', sfx: true, music: true, q: 'auto', inv: false, sens: 1, amb: 1, zor: 1, ...store.get('marti.opt', {}) };
 const hq = new URLSearchParams(location.search), Q = { high: { mirror: .55, shadow: 2048, shadowR: 130, atlas: 512, pr: 1.75, post: 1, envEvery: 3, hi: 1 }, mid: { mirror: .4, shadow: 1024, shadowR: 90, atlas: 512, pr: 1.25, post: 1, envEvery: 5, hi: 1 }, low: { low: 1, mirror: coarse ? .3 : .25, shadow: 1024, shadowR: 60, atlas: 256, pr: 1.25, post: 0, envEvery: 9, hi: 0 } };
 let lv = hq.get('q') || opt.q; if (!Q[lv]) lv = coarse ? 'low' : (navigator.hardwareConcurrency || 4) >= 8 ? 'high' : 'mid'; const q = Q[lv];
 if (hq.get('lang')) opt.lang = hq.get('lang') === 'en' ? 'en' : 'tr';
@@ -66,8 +66,8 @@ async function boot() {
 
   let startT = 0, sR = q.shadowR, t = 0, playing = false, held = false, menuA = 0; A.weather(0);
   let skT = 0; const wind = pl.wind; const on = ui.on = {
-    play(i) { audio.start(); wide(); if (playing && i == null) { on.resume(); return; } ui.show(null); ui.fade(() => { playing = true; ui.playing = true; A.on = 1; on.resume(); A.hp = 100; A.start(i ?? A.s.m, 1); ui.hp(A); }); if (!coarse) inp.lock(); },
-    free() { audio.start(); wide(); $('#end').hidden = true; ui.show(null); ui.fade(() => { playing = true; ui.playing = true; A.on = 1; on.resume(); A.hp = 100; A.serbest(); }); if (!coarse) inp.lock(); },
+    play(i) { audio.start(); wide(); if (playing && i == null) { on.resume(); return; } ui.show(null); ui.fade(() => { playing = true; ui.playing = true; A.on = 1; on.resume(); A.hp = A.mx; A.start(i ?? A.s.m, 1); ui.hp(A); }); if (!coarse) inp.lock(); },
+    free() { audio.start(); wide(); $('#end').hidden = true; ui.show(null); ui.fade(() => { playing = true; ui.playing = true; A.on = 1; on.resume(); A.hp = A.mx; A.serbest(); }); if (!coarse) inp.lock(); },
     resume() { held = false; inp.enabled = true; ui.show(null); document.body.classList.add('play'); audio.pause(false); $('#c').focus(); if (!inp.locked) inp.lock(); },
     pause() { if (!playing || held) return; held = true; pT = performance.now(); inp.enabled = false; inp.unlock(); inp.mf = inp.mz = false; inp.k = {}; document.body.classList.remove('play'); $('#pl').dataset.t = 'cont'; ui.apply(); ui.show('menu'); audio.pause(true); },
     ended() { held = true; inp.enabled = false; inp.unlock(); document.body.classList.remove('play'); }, over() { A.save(); location.reload(); }, opt(k) { if (k === 'sfx' || k === 'music') audio.set(k, opt[k]); if (k === 'amb') audio.amb = opt.amb; if (k === 'inv') inp.invert = opt.inv; if (k === 'sens') inp.sens = opt.sens; }
@@ -82,7 +82,7 @@ async function boot() {
 
   const E = new THREE.Euler(0, 0, 0, 'YXZ');
   const sim = dt => {
-    { const ag = A.slT > 0; if (ag) { A.slT -= dt; dt *= A.slT < .18 ? lerp(1, A.slow, A.slT / .18) : A.slow; } audio.agir((ag && A.slU > .4 || A.ani_?.gt) && playing ? 1 : 0); } t += dt; U.uTime.value = t; const st_ = A.wx?.storm ? 2.6 : 1, ws = (3.2 + Math.sin(t * .05) * 1.4 + Math.sin(t * .23) * .6) * (playing ? st_ : 1); wind.set(ws * .74, 0, -ws * .67); life.update(dt, t, cam.position); mey.update(dt, t, pl, cam.position, wind); fx.update(dt, cam.position, ws, A.rain || 0);
+    { const ag = A.slT > 0; if (ag) { A.slT -= dt; dt *= A.slT < .18 ? lerp(1, A.slow, A.slT / .18) : A.slow; } audio.agir((ag && A.slU > .4 || A.ani_?.gt || A.sok > 0) && playing ? 1 : 0); } t += dt; U.uTime.value = t; const st_ = A.wx?.storm ? 2.6 : 1, ws = (3.2 + Math.sin(t * .05) * 1.4 + Math.sin(t * .23) * .6) * (playing ? st_ : 1); wind.set(ws * .74, 0, -ws * .67); life.update(dt, t, cam.position); mey.update(dt, t, pl, cam.position, wind); fx.update(dt, cam.position, ws, A.rain || 0);
     if (playing) { if (A.cine) { inp.x = inp.y = 0; inp.flap = inp.dive = inp.fire = inp.zoom = false; inp.mx = inp.my = 0; } else { inp.read(); if (A.ani?.kilit) { inp.x = inp.y = 0; inp.flap = inp.dive = false; } if (pl.state !== 'dead') pl.steer(dt, inp); } if (!A.cine || pl.state === 'perch' && !A.cine.film) pl.update(dt, t, inp); game.update(dt, t); A.update(dt, t); if (A.cine) A.cineCam(cam); else pl.camera(cam, dt, t, inp, (o, d, l) => cast(o, d, l, pl.state === 'dead' ? null : pl.G).k); }
     else { // açılış: yakın plan, hafif nefes alan kamera
       menuA += dt; inp.x = inp.y = 0; inp.flap = false; pl.pin = true; pl.update(dt, t, inp); const nar = W < H, p = pl.pos, rt = new THREE.Vector3(-vd.z, 0, vd.x), D = nar ? 1.95 : 1.32, br = Math.sin(menuA * .23) * .035; cam.position.set(p.x, p.y + .16 + Math.sin(menuA * .31) * .012, p.z).addScaledVector(vd, -D).addScaledVector(rt, (nar ? .02 : -.36) + br); const la = new THREE.Vector3(p.x, p.y + (nar ? -.30 : .165), p.z).addScaledVector(rt, (nar ? .02 : -.36) + br * .3).addScaledVector(vd, 2); cam.lookAt(la); if (cam.fov !== 44) { cam.fov = pl.fov = 44; cam.updateProjectionMatrix(); } game.parts.update(dt); A.t = t; A.bolt(dt);
