@@ -1,0 +1,368 @@
+[
+ {
+  "id": "ders_1_1",
+  "kim": "jon",
+  "tr": "Aşağı bakma evlat. Ufka bak.",
+  "en": "Do not look down, kid. Look at the horizon."
+ },
+ {
+  "id": "ders_2_1",
+  "kim": "sen",
+  "tr": "Ya düşersem?",
+  "en": "What if I fall?"
+ },
+ {
+  "id": "ders_2_2",
+  "kim": "jon",
+  "tr": "Düşersin. Sonra uçarsın. Sıralama hep böyle.",
+  "en": "You fall. Then you fly. It always goes in that order."
+ },
+ {
+  "id": "ders_3_1",
+  "kim": "sen",
+  "tr": "Kendi sürüsü onu kovmuştu. Suçu, karın doyurmak için değil, uçmak için uçmaktı.",
+  "en": "His own flock had cast him out. His crime was flying for the sake of flying, not for bread."
+ },
+ {
+  "id": "ders_3_2",
+  "kim": "sen",
+  "tr": "Beni de kimse istemedi. O istedi.",
+  "en": "Nobody wanted me either. He did."
+ },
+ {
+  "id": "ders_4_1",
+  "kim": "sen",
+  "tr": "Bana gökyüzünü verdi. Sonra geri istedi.",
+  "en": "He gave me the sky. Then he wanted it back."
+ },
+ {
+  "id": "simit_1_1",
+  "kim": "jon",
+  "tr": "Sürüden kovulanları topladım. Onlara uçmayı öğrettim. Adına teşkilat dediler.",
+  "en": "I gathered the ones their flocks threw away. I taught them to fly. They called it the Agency."
+ },
+ {
+  "id": "simit_1_2",
+  "kim": "sen",
+  "tr": "Peki ya sen usta? Sana kim öğretti?",
+  "en": "And you, master? Who taught you?"
+ },
+ {
+  "id": "simit_1_3",
+  "kim": "jon",
+  "tr": "Yalnızlık.",
+  "en": "Loneliness."
+ },
+ {
+  "id": "simit_2_1",
+  "kim": "sen",
+  "tr": "O akşam ilk kez ufka değil, yere bakıyordu.",
+  "en": "That evening, for the first time, he was looking down, not at the horizon."
+ },
+ {
+  "id": "ihanet_1_1",
+  "kim": "sen",
+  "tr": "Liste satılmış usta. İçeriden biri.",
+  "en": "The list was sold, master. Someone inside."
+ },
+ {
+  "id": "ihanet_1_2",
+  "kim": "jon",
+  "tr": "Biliyorum.",
+  "en": "I know."
+ },
+ {
+  "id": "ihanet_2_1",
+  "kim": "jon",
+  "tr": "Kırk yıl uçmayı anlattım evlat. Hepsi kırıntıya geri döndü.",
+  "en": "Forty years I taught them to fly, kid. Every one of them went back for crumbs."
+ },
+ {
+  "id": "ihanet_2_2",
+  "kim": "jon",
+  "tr": "Kusura bakma evlat. Şehir ikimize küçük.",
+  "en": "Forgive me, kid. The city is too small for both of us."
+ },
+ {
+  "id": "ihanet_4_1",
+  "kim": "nuri",
+  "tr": "Yaşıyorsun. Kötü haber buydu. İyi haber, simit sıcak.",
+  "en": "You are alive. That was the bad news. The good news is the simit is warm."
+ },
+ {
+  "id": "goz_1_1",
+  "kim": "sen",
+  "tr": "Üç haftalıktım. Kedi benden hızlıydı.",
+  "en": "I was three weeks old. The cat was faster than me."
+ },
+ {
+  "id": "goz_3_1",
+  "kim": "jon",
+  "tr": "Bir göz gider, öteki daha iyi nişan alır.",
+  "en": "Lose one eye and the other learns to aim."
+ },
+ {
+  "id": "goz_3_2",
+  "kim": "sen",
+  "tr": "O gözü benim için verdi. Kalanıyla bana nişan aldı.",
+  "en": "He gave that eye for me. He aimed at me with the other."
+ },
+ {
+  "id": "son_1_1",
+  "kim": "nuri",
+  "tr": "Şapkasını denizden çıkardım. İstersen atarım.",
+  "en": "I fished his hat out of the sea. I can throw it away."
+ },
+ {
+  "id": "son_1_2",
+  "kim": "sen",
+  "tr": "Kalsın.",
+  "en": "Leave it."
+ },
+ {
+  "id": "son_2_1",
+  "kim": "genc",
+  "tr": "Bana da uçmayı öğretir misin?",
+  "en": "Will you teach me how to fly?"
+ },
+ {
+  "id": "son_2_2",
+  "kim": "sen",
+  "tr": "Sürün nerede?",
+  "en": "Where is your flock?"
+ },
+ {
+  "id": "son_2_3",
+  "kim": "genc",
+  "tr": "Kovdular.",
+  "en": "They threw me out."
+ },
+ {
+  "id": "son_3_1",
+  "kim": "sen",
+  "tr": "Aşağı bakma. Ufka bak.",
+  "en": "Do not look down. Look at the horizon."
+ },
+ {
+  "id": "son_4_1",
+  "kim": "sen",
+  "tr": "Uçmak kaçmak değilmiş usta. Şimdi anladım.",
+  "en": "Flying was never running away, master. I understand now."
+ },
+ {
+  "id": "m1_1_1",
+  "kim": "nuri",
+  "tr": "Martı, uyan. Teşkilat dün gece dağıldı. Geriye sen, ben ve kırk iki simit kaldı.",
+  "en": "Gull, wake up. The Agency fell last night. What remains is you, me and forty two simits."
+ },
+ {
+  "id": "m1_1_2",
+  "kim": "nuri",
+  "tr": "Meydandaki kırmızı tezgâha gel. Sürü hâlinde gelme, zaten teksin.",
+  "en": "Come to the red cart on the square. Do not bring a flock. You do not have one."
+ },
+ {
+  "id": "m1_2_1",
+  "kim": "nuri",
+  "tr": "Al. Serçe, yirmi ikilik. Kanadının altına oturur, vicdanına oturmaz.",
+  "en": "Take it. The Sparrow, a twenty two. It sits under your wing, not on your conscience."
+ },
+ {
+  "id": "m1_2_2",
+  "kim": "sen",
+  "tr": "Kim yaptı?",
+  "en": "Who did it?"
+ },
+ {
+  "id": "m1_2_3",
+  "kim": "nuri",
+  "tr": "Jonathan. Sana uçmayı öğreten kuş. Bütün listeyi sattı, karşılığında şehri aldı.",
+  "en": "Jonathan. The bird who taught you to fly. He sold the whole list and took the city for it."
+ },
+ {
+  "id": "m1_4_1",
+  "kim": "nuri",
+  "tr": "Kırmızı bandanalılar onun adamı. Sandıkların arkasına geç, simitçiler nişan almayı sevmez ama onlar sever.",
+  "en": "Red bandanas are his. Get behind a crate. They do like to aim."
+ },
+ {
+  "id": "m1_5_1",
+  "kim": "nuri",
+  "tr": "Fena değil. Yaralandıysan tezgâhtan bir simit kap. Bakmıyorum.",
+  "en": "Not bad. If you are hurt, grab a simit from the cart. I am not looking."
+ },
+ {
+  "id": "m2_1_1",
+  "kim": "nuri",
+  "tr": "Kargalar seni gördü. Onlar görürse Jonathan da görür. Havada hesaplaşın.",
+  "en": "The crows have seen you. What they see, Jonathan sees. Settle it in the air."
+ },
+ {
+  "id": "m2_2_1",
+  "kim": "nuri",
+  "tr": "Mısırcının yanına bir sandık bırakmışlar. İçinde Kanat 9 var. Senin olsun.",
+  "en": "They left a crate by the corn cart. There is a Wing 9 inside. Make it yours."
+ },
+ {
+  "id": "m2_3_1",
+  "kim": "kanca",
+  "tr": "O sandık benimdi, tavuk.",
+  "en": "That crate was mine, chicken."
+ },
+ {
+  "id": "m2_3_2",
+  "kim": "sen",
+  "tr": "Kimin tavuğu olduğunu göreceğiz.",
+  "en": "We will see who gets plucked."
+ },
+ {
+  "id": "m3_1_1",
+  "kim": "nuri",
+  "tr": "Liste üç çantada. Biri çatıda, ikisi meydanın doğusunda. Kedilere dikkat et, onlar kimsenin adamı değil.",
+  "en": "The list is in three cases. One on a roof, two on the east side. Mind the cats. They work for nobody."
+ },
+ {
+  "id": "m3_2_1",
+  "kim": "nuri",
+  "tr": "Çantada midye bombası ve şok lazeri de varmış. Dronlar lazeri hiç sevmez.",
+  "en": "There were mussel bombs and a shock laser in there too. Drones hate that laser."
+ },
+ {
+  "id": "m4_1_1",
+  "kim": "nuri",
+  "tr": "Kanca doğu rıhtımında bekliyor. Gagası kırıktır, gururu daha beter.",
+  "en": "Hook is waiting on the east quay. His beak is broken and his pride is worse."
+ },
+ {
+  "id": "m4_2_1",
+  "kim": "kanca",
+  "tr": "Jonathan bana bütün iskeleyi verdi. Sana ne verdi, vicdan mı?",
+  "en": "Jonathan gave me the whole pier. What did he give you, a conscience?"
+ },
+ {
+  "id": "m4_3_1",
+  "kim": "kanca",
+  "tr": "Galata... Kulede... Sana selamı var.",
+  "en": "Galata... The tower... He sends his regards."
+ },
+ {
+  "id": "m4_3_2",
+  "kim": "jon",
+  "tr": "Kanca hep çok konuşurdu. Köprüyü geç evlat, yağmur başlıyor.",
+  "en": "Hook always talked too much. Cross the bridge, kid. The rain is starting."
+ },
+ {
+  "id": "m5_1_1",
+  "kim": "nuri",
+  "tr": "Üç bozucu var, hepsi meydanda. Onlar durmadan kuleyi göremiyoruz.",
+  "en": "Three jammers, all on the square. We are blind to the tower until they are gone."
+ },
+ {
+  "id": "m5_1_2",
+  "kim": "sen",
+  "tr": "Yağmurda barut ıslanır.",
+  "en": "Rain makes powder wet."
+ },
+ {
+  "id": "m5_1_3",
+  "kim": "nuri",
+  "tr": "Simit de ıslanır. Hayat zor.",
+  "en": "It makes simit wet too. Life is hard."
+ },
+ {
+  "id": "m5_2_1",
+  "kim": "nuri",
+  "tr": "Sana özel bir şey pişirdim. Çelik çekirdekli, susamlı, geri dönüyor.",
+  "en": "I baked you something special. Steel core, sesame, and it comes back."
+ },
+ {
+  "id": "m6_1_1",
+  "kim": "jon",
+  "tr": "Uçmayı sana ben öğrettim. Düşmeyi de öğretirim.",
+  "en": "I taught you to fly. I can teach you to fall."
+ },
+ {
+  "id": "m6_3_1",
+  "kim": "nuri",
+  "tr": "Kediler geri geldi. Demek ki balık var, demek ki tuzak.",
+  "en": "The cats are back. That means fish, and that means a trap."
+ },
+ {
+  "id": "m6_5_1",
+  "kim": "jon",
+  "tr": "Geç kaldın. Kız Kulesi'ndeyim. Bu gece şehirdeki bütün martılar benim sesimi dinleyecek.",
+  "en": "You are late. I am at the Maiden's Tower. Tonight every gull in the city will answer to my voice."
+ },
+ {
+  "id": "m6_5_2",
+  "kim": "nuri",
+  "tr": "Palamut mevsimi açıldı. Sırtına bir fırlatıcı bağladım. İçinde gerçek palamut var, sorma.",
+  "en": "Bonito season is open. I strapped a launcher to your back. It fires real bonito. Do not ask."
+ },
+ {
+  "id": "m7_1_1",
+  "kim": "nuri",
+  "tr": "Lodos patladı. Suya düşme, tüylerin su çeker, sonra ben ağlarım.",
+  "en": "The south wind is here. Stay out of the water. Wet feathers sink, and then I cry."
+ },
+ {
+  "id": "m7_2_1",
+  "kim": "sen",
+  "tr": "Ada kedisi mi var?",
+  "en": "There is an island cat?"
+ },
+ {
+  "id": "m7_2_2",
+  "kim": "nuri",
+  "tr": "Her adada bir kedi vardır.",
+  "en": "There is always an island cat."
+ },
+ {
+  "id": "m8_1_1",
+  "kim": "sen",
+  "tr": "Onu vurmak zorunda mıyım Nuri?",
+  "en": "Do I have to shoot him, Nuri?"
+ },
+ {
+  "id": "m8_1_2",
+  "kim": "nuri",
+  "tr": "Durdurmak zorundasın. Arada bir fark var. Bulursan bana da söyle.",
+  "en": "You have to stop him. There is a difference. If you find it, tell me too."
+ },
+ {
+  "id": "m8_2_1",
+  "kim": "jon",
+  "tr": "Sürü beni kovmuştu evlat. Şimdi bütün sürü benim.",
+  "en": "The flock cast me out, kid. Now the whole flock is mine."
+ },
+ {
+  "id": "m8_2_2",
+  "kim": "sen",
+  "tr": "Ben hep seninle uçtum usta.",
+  "en": "I always flew with you, master."
+ },
+ {
+  "id": "m8_3_1",
+  "kim": "sen",
+  "tr": "Gel usta. Eve uçalım.",
+  "en": "Come, master. Let us fly home."
+ },
+ {
+  "id": "m8_3_2",
+  "kim": "jon",
+  "tr": "Aşağı bakma... evlat...",
+  "en": "Do not look down... kid..."
+ },
+ {
+  "id": "m8_3_3",
+  "kim": "sen",
+  "tr": "Bakmıyorum usta. Ufka bakıyorum.",
+  "en": "I am not, master. I am looking at the horizon."
+ },
+ {
+  "id": "m8_3_4",
+  "kim": "nuri",
+  "tr": "Martı? Ses ver. Sana sıcak simit ayırdım.",
+  "en": "Gull? Talk to me. I saved you a warm simit."
+ }
+]

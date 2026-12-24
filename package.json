@@ -1,0 +1,16 @@
+{
+  "name": "kod-adi-marti",
+  "version": "1.0.0",
+  "private": true,
+  "description": "İstanbul üzerinde bir martı: tarayıcıda çalışan 3B uçuş oyunu",
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs"
+  },
+  "devDependencies": {
+    "three": "0.188.0",
+    "esbuild": "0.28.2",
+    "@fontsource-variable/sofia-sans": "*",
+    "@fontsource-variable/sofia-sans-extra-condensed": "*"
+  }
+}
