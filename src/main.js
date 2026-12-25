@@ -34,11 +34,11 @@ import { YARIS, MIS, SON_OKU } from './hikaye.js';
 import { E as EK, coarse, onSize, measure, px, ios, app } from './ekran.js';
 
 const $ = s => document.querySelector(s);
-const opt = { fs: true, lang: (navigator.language || 'tr').startsWith('tr') ? 'tr' : 'en', sfx: true, music: true, q: 'auto', inv: false, sens: 1, amb: 1, zor: 1, ...store.get('marti.opt', {}) };
+const opt = { fs: true, vo: 'tr', lang: (navigator.language || 'tr').startsWith('tr') ? 'tr' : 'en', sfx: true, music: true, q: 'auto', inv: false, sens: 1, amb: 1, zor: 1, ...store.get('marti.opt', {}) };
 const hq = new URLSearchParams(location.search), Q = { high: { mirror: .55, shadow: 2048, shadowR: 130, atlas: 512, pr: 1.75, post: 1, envEvery: 3, hi: 1 }, mid: { mirror: .4, shadow: 1024, shadowR: 90, atlas: 512, pr: 1.25, post: 1, envEvery: 5, hi: 1 }, low: { low: 1, mirror: coarse ? .3 : .25, shadow: 1024, shadowR: 60, atlas: 256, pr: 1.25, post: 0, envEvery: 9, hi: 0 } };
 let lv = hq.get('q') || opt.q; const zayif = (() => { try { const g = document.createElement('canvas').getContext('webgl2'), x = g.getExtension('WEBGL_debug_renderer_info'), n = g.getParameter(x ? x.UNMASKED_RENDERER_WEBGL : g.RENDERER); g.getExtension('WEBGL_lose_context')?.loseContext(); return /Intel.*(HD|UHD) Graphics|SwiftShader|llvmpipe|Basic Render/i.test(n); } catch { return false; } })(); if (!Q[lv]) lv = coarse || zayif ? 'low' : (navigator.hardwareConcurrency || 4) >= 8 ? 'high' : 'mid'; const q = Q[lv]; if (q.low) hafif(); if (q.low && zayif && !coarse) q.pr = 1;
-if (hq.get('lang')) opt.lang = hq.get('lang') === 'en' ? 'en' : 'tr';
-const ui = new UI(opt), audio = new Audio(); audio.lang = ui.lang; audio.sfx = opt.sfx; audio.amb = opt.amb; audio.music = opt.music;
+if (hq.get('lang') || window.EN) opt.lang = window.EN || hq.get('lang') === 'en' ? 'en' : 'tr'; // konuşma her dilde Türkçe başlar, altyazı oyuncunun dilinde
+const ui = new UI(opt), audio = new Audio(); audio.lang = opt.vo; audio.sfx = opt.sfx; audio.amb = opt.amb; audio.music = opt.music;
 
 const next = () => new Promise(r => document.hidden ? setTimeout(r, 0) : requestAnimationFrame(() => setTimeout(r, 0)));
 let this_ = 0; const ZT = [], step = async i => { ZT.push([i, performance.now() | 0]); $('#ag').style.setProperty('--p', Math.min(1, ((this_ += 1) + .5) / 7)); $('#lp').textContent = ui.t.loads[i]; await next(); };
@@ -106,7 +106,7 @@ async function boot() {
   let last = 0, acc = 0, n = 0, slow = 0, prO = 0, prM = 0, prK = 0; // çözünürlük düşürmek hızlandırmıyorsa geri alınır
    const loop = now => {
     requestAnimationFrame(loop); const raw = (now - last) / 1000; last = now; measure(); sayFps(raw); if (A.okuyor && playing && !held) return; if (held && playing) { if (ft) fotoKam(); draw(); return; } const dt = fdt = Math.min(raw, q.low ? .07 : .05); const k = dt > (q.low ? .04 : .026) ? 2 : 1; for (let i = 0; i < k; i++) sim(dt / k); draw();
-    if (raw < .5) { acc += raw; n++; } if (acc > (q.low ? .8 : 1.6)) { const ms = acc / n * 1000; acc = n = 0; const mx = Math.min(devicePixelRatio || 1, q.pr); if (ms > 25 && pr > .6) { if (ms > prM * .93 && prO) { pr = prO; prK = now + 25000; prO = 0; size(); } else if (now > prK && ++slow > 1) { prO = pr; prM = ms; pr = Math.max(.6, pr * .85); size(); slow = 0; if (pr < .85) degr = 1; } else prO = 0; } else { slow = prO = 0; if (ms < 12.5 && pr < mx) { pr = Math.min(mx, pr * 1.08); size(); } } }
+    if (raw < .5) { acc += raw; n++; } if (acc > (q.low ? .8 : 1.6)) { const ms = acc / n * 1000; acc = n = 0; const mx = Math.min(devicePixelRatio || 1, q.pr); if (ms > 25 && pr > .6) { if (ms > prM * 1.05 && prO) { pr = prO; prK = now + 25000; prO = 0; size(); } else if (now > prK && ++slow > 1) { prO = pr; prM = ms; pr = Math.max(.6, pr * .85); size(); slow = 0; if (pr < .85) degr = 1; } else prO = 0; } else { slow = prO = 0; if (ms < 12.5 && pr < mx) { pr = Math.min(mx, pr * 1.08); size(); } } }
   };
   sky.env(renderer, 0, true); window.MARTI = { ZT, sade: sadeler, simp: MS, MIS, SON: SON_OKU, sim, draw, settle() { const st = pl.state !== 'fly'; sR = st ? (q.low ? 26 : 46) : q.shadowR; dk = st ? (A.cine ? .55 : playing ? (A.combat ? .03 : .09) : .95) : .05; if (bloom) bloom.strength = st ? .10 : .24; }, pl, cam, game, life, sky, ui, inp, on, renderer, scene, st, mey, pier, gull, A, fx, yer, covers, surf: surface, get playing() { return playing; }, go(i) { playing = true; ui.playing = true; A.on = 1; held = false; inp.enabled = true; ui.show(null); document.body.classList.add('play'); A.start(i, 1); }, set day(v) { sky.set(v); sky.envT = -99; }, get t() { return t; } };
   if (A.s.win) document.body.classList.add('win'); 

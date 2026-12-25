@@ -11,7 +11,7 @@ export function kurSor(ui, bos) { // bos: oyuncu hâlâ menüde mi
   const kapat = () => { e.hidden = true; yaz(Date.now()); };
   const goster = () => {
     if (ac || !bos()) return; const t = T[ui.lang], K = window.KUR, s = K ? null : ios ? t.ios : mac ? t.mac : and ? t.and : null; if (!K && !s) return; ac = 1;
-    e.innerHTML = `<div><img src="simge-192.png" alt="" width="84" height="84"><h2>${t.b}</h2><p>${t.p}</p>${s ? `<ol>${s.map(q => `<li>${q}</li>`).join('')}</ol>` : ''}<nav>${K ? `<button class="or" data-k="e">${t.e}</button><button data-k="h">${t.h}</button>` : `<button class="or" data-k="h">${t.t}</button>`}</nav></div>`; e.hidden = false;
+    e.innerHTML = `<div><img src="${window.EN ? '../' : ''}simge-192.png" alt="" width="84" height="84"><h2>${t.b}</h2><p>${t.p}</p>${s ? `<ol>${s.map(q => `<li>${q}</li>`).join('')}</ol>` : ''}<nav>${K ? `<button class="or" data-k="e">${t.e}</button><button data-k="h">${t.h}</button>` : `<button class="or" data-k="h">${t.t}</button>`}</nav></div>`; e.hidden = false;
     e.onclick = async q => { q.stopPropagation(); const k = q.target.closest('[data-k]')?.dataset.k; if (k === 'e') { const K = window.KUR; window.KUR = null; kapat(); try { await K.prompt(); if ((await K.userChoice).outcome === 'accepted') yaz(Date.now() + 3650 * GUN); } catch { } } else if (k === 'h' || q.target === e) kapat(); };
   };
   addEventListener('appinstalled', () => { e.hidden = true; yaz(Date.now() + 3650 * GUN); }); if (window.KUR || ios || mac) setTimeout(goster, 2600); else { addEventListener('beforeinstallprompt', () => setTimeout(goster, 1200)); if (and) setTimeout(goster, 6000); }

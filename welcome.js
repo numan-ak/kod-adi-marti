@@ -3,7 +3,7 @@
 // The device logic is shared by all my projects; the scene, colours and words below belong to this one.
 (() => {
   const W = {
-    id: "kod-adi-marti", name: "Kod Adı Martı", icon: "simge-192.png", game: true, quiet: "marti.kur",
+    id: "kod-adi-marti", get name() { return lang() === 'en' ? 'Code Name Gull' : 'Kod Adı Martı'; }, icon: "simge-192.png", game: true, quiet: "marti.kur",
     tr: ["Ajan, dosyan hazır.","Oyun kendi simgesiyle, tam ekran açılır. Göreve tek dokunuşla çık."],
     en: ["Agent, your file is ready.","The game opens full screen from its own icon. Go on duty in one tap."],
     css: `dialog{--bg:#0d1a21;--ink:#f2e7cf;--soft:#b9b8a6;--accent:#eda547;--line:#2a4450;--chip:#16303a;--btn:#e0922f;--btn-ink:#140d04;--r:2px;--text:'Sofia Sans Variable',system-ui,sans-serif;--head:'Sofia Sans Extra Condensed Variable','Arial Narrow',sans-serif;--w:800;--ls:-.005em;--lh:.95}h2{font-size:clamp(42px,12.500vw,64px)}@keyframes fl{from{transform:translateY(420px) rotate(9deg)}}.file{transform-origin:300px 240px;animation:fl .7s .15s cubic-bezier(.2,.9,.3,1) both}@keyframes s2{0%{opacity:0;transform:rotate(-14deg) scale(2.200)}70%{opacity:1}}.stamp2{transform:rotate(-14deg);transform-origin:381px 361px;animation:s2 .35s 1.050s cubic-bezier(.5,0,.8,.5) both}`,
