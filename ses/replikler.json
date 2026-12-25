@@ -448,5 +448,491 @@
   "kim": "nuri",
   "tr": "Bir Numan AK oyunu.",
   "en": "A Numan AK game."
+ },
+ {
+  "id": "ek_01",
+  "kim": "sen",
+  "tr": "Ağır mıyım usta?",
+  "en": "Am I heavy, master?"
+ },
+ {
+  "id": "ek_02",
+  "kim": "jon",
+  "tr": "Hayır evlat. Hiç.",
+  "en": "No, kid. Not at all."
+ },
+ {
+  "id": "ek_03",
+  "kim": "sen",
+  "tr": "Nereye gidiyoruz?",
+  "en": "Where are we going?"
+ },
+ {
+  "id": "ek_04",
+  "kim": "jon",
+  "tr": "Eve.",
+  "en": "Home."
+ },
+ {
+  "id": "ek_05",
+  "kim": "jon",
+  "tr": "Geceleri çatıda sizi sayardım.",
+  "en": "At night I used to count you on the roof."
+ },
+ {
+  "id": "ek_06",
+  "kim": "jon",
+  "tr": "Son kış hep bir çıktı. O sendin.",
+  "en": "All last winter I got to one. It was you."
+ },
+ {
+  "id": "ek_07",
+  "kim": "sen",
+  "tr": "Bak usta. Hepsi geri geldi.",
+  "en": "Look, master. They all came back."
+ },
+ {
+  "id": "ek_08",
+  "kim": "sen",
+  "tr": "Bu sefer ben sayıyorum.",
+  "en": "This time I am counting."
+ },
+ {
+  "id": "ek_09",
+  "kim": "nuri",
+  "tr": "Dur, yarana bakayım. Kurşun kalbinin bir parmak yanından geçmiş.",
+  "en": "Hold still, let me see. The bullet passed a finger from your heart."
+ },
+ {
+  "id": "ek_10",
+  "kim": "nuri",
+  "tr": "Seni vuran ya çok kötü nişancıymış ya da çok iyi.",
+  "en": "Whoever shot you was either a very bad shot or a very good one."
+ },
+ {
+  "id": "ek_11",
+  "kim": "sen",
+  "tr": "Ustam yapmaz.",
+  "en": "My master would not."
+ },
+ {
+  "id": "ek_12",
+  "kim": "nuri",
+  "tr": "O listede kırk kardeşinin adı, yuvası, sesi var. Artık hepsi onun elinde.",
+  "en": "Forty of your brothers and sisters are on it. Their names, their nests, their voices. He holds them all now."
+ },
+ {
+  "id": "ek_13",
+  "kim": "nuri",
+  "tr": "Şimdi iyi dinle. Şafakta Kız Kulesi'nden bir ses yayılacak. Adına Çağrı diyorlar.",
+  "en": "Now listen well. At dawn a sound will go out from the Maiden's Tower. They call it the Call."
+ },
+ {
+  "id": "ek_14",
+  "kim": "nuri",
+  "tr": "Duyan her martı kendi sesini unutacak, ömür boyu Jonathan'ın peşinden uçacak.",
+  "en": "Every gull who hears it will forget its own voice and follow Jonathan for life."
+ },
+ {
+  "id": "ek_15",
+  "kim": "sen",
+  "tr": "Şafağa ne kadar var?",
+  "en": "How long until dawn?"
+ },
+ {
+  "id": "ek_16",
+  "kim": "nuri",
+  "tr": "Bir gece.",
+  "en": "One night."
+ },
+ {
+  "id": "ek_17",
+  "kim": "nuri",
+  "tr": "Çağrı'yı önce kargalarda denediler. Kraliçe artık kendi sesini değil onu dinliyor.",
+  "en": "They tried the Call on the crows first. The queen no longer hears her own voice, only that one."
+ },
+ {
+  "id": "ek_18",
+  "kim": "nuri",
+  "tr": "Sürüsü durdukça ona kurşun işlemez.",
+  "en": "While her flock holds, bullets will not touch her."
+ },
+ {
+  "id": "ek_19",
+  "kim": "nuri",
+  "tr": "Bak, dağılıyorlar. Ses kesilince herkes kendi yoluna gitti.",
+  "en": "Look, they are scattering. The sound stopped and each one went its own way."
+ },
+ {
+  "id": "ek_20",
+  "kim": "sen",
+  "tr": "Demek ki susturulabiliyor.",
+  "en": "So it can be silenced."
+ },
+ {
+  "id": "ek_21",
+  "kim": "nuri",
+  "tr": "Üçünü de alırsak kardeşlerinin yuvasını kimse bulamaz.",
+  "en": "If we take all three, nobody will find your family's nests."
+ },
+ {
+  "id": "ek_22",
+  "kim": "sen",
+  "tr": "O çatıda yanımda uyurdu.",
+  "en": "He used to sleep beside me on that roof."
+ },
+ {
+  "id": "ek_23",
+  "kim": "kanca",
+  "tr": "Bana kızma. Hepimiz acıktık. Bir tek sen acıkmadın.",
+  "en": "Do not be angry with me. We all got hungry. Only you never did."
+ },
+ {
+  "id": "ek_24",
+  "kim": "sen",
+  "tr": "Hatırladım Nuri. Beni o vurdu.",
+  "en": "I remember, Nuri. He is the one who shot me."
+ },
+ {
+  "id": "ek_25",
+  "kim": "nuri",
+  "tr": "Biliyordum. Sen sormadan söyleyemedim.",
+  "en": "I knew. I could not say it before you asked."
+ },
+ {
+  "id": "ek_26",
+  "kim": "sen",
+  "tr": "Ustam kırk yılda bir kere bile ıskalamadı.",
+  "en": "In forty years my master never missed. Not once."
+ },
+ {
+  "id": "ek_27",
+  "kim": "nuri",
+  "tr": "Bunu ben de düşündüm.",
+  "en": "I have been thinking about that too."
+ },
+ {
+  "id": "ek_28",
+  "kim": "nuri",
+  "tr": "Bu kediyi tanıyorum. O kayıp gözü ondan Jonathan aldı, seni kurtarırken.",
+  "en": "I know this cat. Jonathan took that missing eye, the day he saved you."
+ },
+ {
+  "id": "ek_29",
+  "kim": "nuri",
+  "tr": "Kurşun yetmez ona. Trafolar açık kalmış, aklını kullan.",
+  "en": "Bullets will not do. The transformers are live. Use your head."
+ },
+ {
+  "id": "ek_30",
+  "kim": "poy",
+  "tr": "Kanatları açılmıyor artık. Yalnız kalmaktan korktu. Sana söylememi yasakladı.",
+  "en": "His wings do not open anymore. He was afraid of being alone. He forbade me to tell you."
+ },
+ {
+  "id": "ek_31",
+  "kim": "sen",
+  "tr": "Ben hiç gitmedim ki.",
+  "en": "But I never left."
+ },
+ {
+  "id": "ek_32",
+  "kim": "poy",
+  "tr": "Biliyorum. Bir tek sen gitmedin.",
+  "en": "I know. You were the only one who did not."
+ },
+ {
+  "id": "ek_33",
+  "kim": "nuri",
+  "tr": "Jonathan yeni sürüsünün ilk kuşunu yaptırmış. Yorulmaz, acıkmaz, gitmez.",
+  "en": "Jonathan had the first bird of his new flock built. It never tires, never hungers, never leaves."
+ },
+ {
+  "id": "ek_34",
+  "kim": "sen",
+  "tr": "Çağrı'yı kapat usta.",
+  "en": "Turn off the Call, master."
+ },
+ {
+  "id": "ek_35",
+  "kim": "jon",
+  "tr": "Kapatırsam yine saymaya başlarım.",
+  "en": "If I do, I start counting again."
+ },
+ {
+  "id": "ek_36",
+  "kim": "nuri",
+  "tr": "Kulenin ışığı söndü. Çağrı sustu Martı.",
+  "en": "The light on the tower went out. The Call is silent, Gull."
+ },
+ {
+  "id": "ek_37",
+  "kim": "sen",
+  "tr": "Kalbine nişan alamadım usta.",
+  "en": "I could not aim at your heart, master."
+ },
+ {
+  "id": "ek_38",
+  "kim": "jon",
+  "tr": "Ben de evlat.",
+  "en": "Neither could I, kid."
+ },
+ {
+  "id": "ek_39",
+  "kim": "sen",
+  "tr": "Bu köprüyü eskiden kırk kuş geçerdik.",
+  "en": "Forty of us used to cross this bridge."
+ },
+ {
+  "id": "ek_40",
+  "kim": "sen",
+  "tr": "Kimse giderken veda etmedi.",
+  "en": "Nobody ever said goodbye."
+ },
+ {
+  "id": "ek_41",
+  "kim": "sen",
+  "tr": "Sabah uyanırdık, bir yer daha boş.",
+  "en": "We would wake up and one more place was empty."
+ },
+ {
+  "id": "ek_42",
+  "kim": "sen",
+  "tr": "Ben hiç saymadım.",
+  "en": "I never counted."
+ },
+ {
+  "id": "ek_43",
+  "kim": "sen",
+  "tr": "Meğer biri her gece sayıyormuş.",
+  "en": "It turns out someone did, every night."
+ },
+ {
+  "id": "ek_44",
+  "kim": "sen",
+  "tr": "Şehrin bütün martıları aynı yöne uçuyor.",
+  "en": "Every gull in the city is flying the same way."
+ },
+ {
+  "id": "ek_45",
+  "kim": "sen",
+  "tr": "Kimse kavga etmiyor. Martılar böyle uçmaz.",
+  "en": "Nobody is squabbling. Gulls do not fly like this."
+ },
+ {
+  "id": "ek_46",
+  "kim": "nuri",
+  "tr": "Çağrı'yı deniyorlar. Şafakta bütün şehir duyacak. Beni dinle, onu değil.",
+  "en": "They are testing the Call. At dawn the whole city will hear it. Listen to me, not to that."
+ },
+ {
+  "id": "ek_47",
+  "kim": "jon",
+  "tr": "Gel evlat. Burada kimse gitmiyor.",
+  "en": "Come, kid. Nobody leaves here."
+ },
+ {
+  "id": "ek_48",
+  "kim": "sen",
+  "tr": "Sesim hâlâ benim.",
+  "en": "My voice is still mine."
+ },
+ {
+  "id": "ek_49",
+  "kim": "sen",
+  "tr": "Onlarınki de geri gelecek usta.",
+  "en": "Theirs will come back too, master."
+ },
+ {
+  "id": "ek_50",
+  "kim": "sen",
+  "tr": "Kanat sesimden başka ses yok.",
+  "en": "No sound but my own wings."
+ },
+ {
+  "id": "ek_51",
+  "kim": "sen",
+  "tr": "Bu gök gürültüsü.",
+  "en": "That thunder."
+ },
+ {
+  "id": "ek_52",
+  "kim": "sen",
+  "tr": "Dün gece de vardı.",
+  "en": "I heard it last night."
+ },
+ {
+  "id": "ek_53",
+  "kim": "sen",
+  "tr": "Vurulan yerim yağmurda sızlıyor.",
+  "en": "The place he shot me aches in the rain."
+ },
+ {
+  "id": "ek_54",
+  "kim": "sen",
+  "tr": "Yine de ona usta diyorum.",
+  "en": "And still I call him master."
+ },
+ {
+  "id": "ek_55",
+  "kim": "nuri",
+  "tr": "Bir karga kaçıyor. Vurma! Haberi kime götürüyor, görelim.",
+  "en": "One crow is getting away. Do not shoot! Let us see who it reports to."
+ },
+ {
+  "id": "ek_56",
+  "kim": "nuri",
+  "tr": "Dur, ateş etme! Bunlar listedeki kardeşlerin. Çağrı uyutmuş onları.",
+  "en": "Wait, do not shoot! These are your brothers and sisters from the list. The Call has put them under."
+ },
+ {
+  "id": "ek_57",
+  "kim": "sen",
+  "tr": "Adlarını biliyorum.",
+  "en": "I know their names."
+ },
+ {
+  "id": "ek_58",
+  "kim": "k1",
+  "tr": "Poyraz kulenin tepesinde. Onu kimse uyandıramadı.",
+  "en": "Poyraz is at the top of the tower. Nobody could wake him."
+ },
+ {
+  "id": "ek_59",
+  "kim": "sen",
+  "tr": "Siz eve gidin. Çatıda buluşuruz.",
+  "en": "You go home. We will meet on the roof."
+ },
+ {
+  "id": "ek_60",
+  "kim": "sen",
+  "tr": "Köpük!",
+  "en": "Foam!"
+ },
+ {
+  "id": "ek_61",
+  "kim": "k0",
+  "tr": "Martı? Sen ölmüştün.",
+  "en": "Gull? You were dead."
+ },
+ {
+  "id": "ek_62",
+  "kim": "sen",
+  "tr": "Karayel! Benim!",
+  "en": "Karayel! It is me!"
+ },
+ {
+  "id": "ek_63",
+  "kim": "k1",
+  "tr": "Neredeyim? Kendi sesimi duyamıyordum.",
+  "en": "Where am I? I could not hear my own voice."
+ },
+ {
+  "id": "ek_64",
+  "kim": "sen",
+  "tr": "Tayfa, uyan!",
+  "en": "Deckhand, wake up!"
+ },
+ {
+  "id": "ek_65",
+  "kim": "k2",
+  "tr": "Beni ortada yatırmayın yine. Üşüyorum.",
+  "en": "Do not leave me in the middle again. I am cold."
+ },
+ {
+  "id": "ek_66",
+  "kim": "sen",
+  "tr": "İmbat!",
+  "en": "Imbat!"
+ },
+ {
+  "id": "ek_67",
+  "kim": "k3",
+  "tr": "Usta iyi mi? Bizi saydı mı bu gece?",
+  "en": "Is the master all right? Did he count us tonight?"
+ },
+ {
+  "id": "ek_70",
+  "kim": "genc",
+  "tr": "Ya düşersem?",
+  "en": "What if I fall?"
+ },
+ {
+  "id": "ek_71",
+  "kim": "sen",
+  "tr": "Düşersin. Sonra uçarsın.",
+  "en": "You fall. Then you fly."
+ },
+ {
+  "id": "ek_72",
+  "kim": "sen",
+  "tr": "Sıralama hep böyle.",
+  "en": "It always goes in that order."
+ },
+ {
+  "id": "ek_73",
+  "kim": "genc",
+  "tr": "Uçuyorum! Bak!",
+  "en": "I am flying! Look!"
+ },
+ {
+  "id": "ek_74",
+  "kim": "genc",
+  "tr": "Benim adım yok.",
+  "en": "I do not have a name."
+ },
+ {
+  "id": "ek_75",
+  "kim": "sen",
+  "tr": "Benim de yoktu.",
+  "en": "Neither did I."
+ },
+ {
+  "id": "ek_76",
+  "kim": "genc",
+  "tr": "Aşağı bakmıyorum!",
+  "en": "I am not looking down!"
+ },
+ {
+  "id": "py_9",
+  "kim": "poy",
+  "tr": "Kaçış taklasını sana kim öğretti sanıyorsun?",
+  "en": "Who do you think taught you that roll?"
+ },
+ {
+  "id": "m3_y1_1",
+  "kim": "nuri",
+  "tr": "Üçüncü çanta kanatlanmış gidiyor! Tepesine bin.",
+  "en": "The third case has grown wings! Get on top of it."
+ },
+ {
+  "id": "n6_y0_1",
+  "kim": "nuri",
+  "tr": "Bu sefer sessiz. Baktıkları yere girme, arkadan yaklaşırsan gagan yeter.",
+  "en": "Quiet this time. Stay out of their sight. From behind, your beak is enough."
+ },
+ {
+  "id": "m7_y1_1",
+  "kim": "nuri",
+  "tr": "Son vapuru ele geçirmişler. Güverteyi temizle, yolcuları da korkutma.",
+  "en": "They took the last ferry. Clear the deck, and try not to scare the passengers."
+ },
+ {
+  "id": "n9_y0_2",
+  "kim": "nuri",
+  "tr": "Bu kuş değil Martı. Kalbi yok bunun, dört pervanesi var. Sırayla.",
+  "en": "That is no bird, Gull. It has no heart, only four rotors. One by one."
+ },
+ {
+  "id": "n9_y1_1",
+  "kim": "nuri",
+  "tr": "Çayım soğudu, elim titredi. Bir daha yapma bunu.",
+  "en": "My tea went cold and my hands shook. Never do that again."
+ },
+ {
+  "id": "son_1_3",
+  "kim": "nuri",
+  "tr": "Astarında bir mektup vardı. Okumadım.",
+  "en": "There was a letter in the lining. I did not read it."
  }
 ]

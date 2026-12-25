@@ -46,6 +46,6 @@ Duraklatma menüsünde fotoğraf modu var: kamerayı çevir, kareyi kaydet. Oyun
 * Three.js (MIT), meshoptimizer (MIT), Sofia Sans (SIL OFL).
 * İnsanlar MakeHuman projesinin CC0 lisanslı taban modeli, iskeleti ve yürüyüş kaydı üzerine kuruldu. Kıyafetler Blender kumaş simülasyonuyla giydirildi.
 * Ses efektleri CC0: [Kenney](https://kenney.nl), [OpenGameArt](https://opengameart.org) katkıcıları, `game-sound-effects` paketi üzerinden.
-* Konuşmalar [elevenlabs.io](https://elevenlabs.io) ile üretildi (ücretsiz plan, ticari kullanım dışı). `ses/konusma` MIT lisansına dâhil değildir.
+* Konuşmalar [elevenlabs.io](https://elevenlabs.io) ile üretildi (bir bölümü ücretsiz planla, ticari kullanım dışı). İki dilde de ses Türkçedir. `ses/konusma` MIT lisansına dâhil değildir.
 * Müzik bu oyun için yazıldı, FluidR3 GM (MIT) çalgılarıyla seslendirildi.
 * Dükkân adları uydurmadır. Kod MIT lisanslıdır.
