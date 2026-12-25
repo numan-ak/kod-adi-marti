@@ -1,6 +1,7 @@
 // Yerdeki gerçek yüzey: yakındaki üçgenler toplanır, yürüme bunların üzerinde hesaplanır
 export class Ground {
-  constructor(scene, ferries) { this.fer = ferries; const skip = new Set(ferries.map(f => f.m)); this.st = []; scene.traverse(o => { if (o.isMesh && !o.isInstancedMesh && (o.geometry.attributes.aux || o.geometry.attributes.inf) && !skip.has(o) && !o.userData.far && !o.userData.move && !o.parent?.isMesh) { if (!o.geometry.boundingBox) o.geometry.computeBoundingBox(); this.st.push(o); } }); this.T = []; this.c = null; this.f = undefined; }
+  constructor(scene, ferries) { this.fer = ferries; const skip = new Set(ferries.map(f => f.m)); this.st = []; scene.traverse(o => { if (o.isMesh && !o.isInstancedMesh && (o.geometry.attributes.aux || o.geometry.attributes.inf) && !skip.has(o) && !o.userData.far && !o.userData.move && !o.parent?.isMesh) { if (!o.geometry.boundingBox) o.geometry.computeBoundingBox(); this.st.push(o); } }); this.T = []; this.c = null; this.f = undefined; Ground.son = this; }
+  static ekle(o) { const G = Ground.son; if (!G || G.st.includes(o)) return; if (!o.geometry.boundingBox) o.geometry.computeBoundingBox(); G.st.push(o); G.c = null; }
   // f: vapur mesh'i verilirse yerel uzayda toplar
   gather(x, y, z, f, R = 4.5) {
     if (this.c && this.f === f && Math.hypot(x - this.c[0], z - this.c[2]) < 1.8 && Math.abs(y - this.c[1]) < 1.2) return; this.c = [x, y, z]; this.f = f; const T = this.T = []; const x0 = x - R, x1 = x + R, z0 = z - R, z1 = z + R, y0 = y - 6, y1 = y + 3.5;

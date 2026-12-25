@@ -109,7 +109,7 @@ class Leg {
 
 export class Gull {
   static mats(lo, tint) {
-    const S = lo ? .5 : 1, std = (o, key, em, fp = '', col = '') => patch(new THREE.MeshStandardMaterial({ roughness: .82, ...o }), { key, emissive: em || '', fPars: fp, color: col }), [bump, ft, ct, vt] = Gull.tx ||= [tex(bodyBump(S), false), tex(foldedTex(S)), tex(covertTex(S)), tex(vaneTex(S))];
+    const S = lo ? .5 : 1, std = (o, key, em, fp = '', col = '') => patch(new THREE.MeshStandardMaterial({ roughness: .82, ...o }), { key: key + 'k', emissive: (em || '') + '{ float kf=pow(1.-abs(dot(normal,normalize(vViewPosition))),2.6); totalEmissiveRadiance+=diffuseColor.rgb*vec3(.55,.72,1.)*kf*uNight*.55*smoothstep(-.2,.9,normalize((vec4(normal,0.)*viewMatrix).xyz).y+.45); }', fPars: fp, color: col }), [bump, ft, ct, vt] = Gull.tx ||= [tex(bodyBump(S), false), tex(foldedTex(S)), tex(covertTex(S)), tex(vaneTex(S))];
     const c = tint ? { color: new THREE.Color(...tint) } : {}, mb = std({ ...c, vertexColors: true, bumpMap: bump, bumpScale: .8, side: THREE.DoubleSide }, 'g2b', WARM), mf = std({ ...c, vertexColors: true, map: vt, alphaTest: .35, side: THREE.DoubleSide, roughness: .74 }, 'g2f', THIN), mc = std({ ...c, vertexColors: true, map: ct, bumpMap: ct, bumpScale: 1.2, side: THREE.DoubleSide }, 'g2c', WARM + THIN), mw = std({ ...c, map: ft, bumpMap: ft, bumpScale: 1.6, side: THREE.DoubleSide, roughness: .72 }, 'g2w', WARM), my = std({ color: 0xd99a1e, roughness: .52, side: THREE.DoubleSide, bumpMap: bump, bumpScale: .6 }, 'g2y'), ml = std({ vertexColors: true, roughness: .34 }, 'g2l'); return { mb, mf, mc, mw, my, ml };
   }
   constructor(lo, M_ = Gull.mats(lo)) {

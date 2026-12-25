@@ -53,7 +53,7 @@ export class UI {
   jet(A) { const e = $('#jet b'); if (e.textContent !== String(A.s.jet)) { e.textContent = A.s.jet; const q = $('#jet'); q.classList.remove('pop'); void q.offsetWidth; q.classList.add('pop'); } }
   toast(k, x = '', cls = '') { const e = document.createElement('div'); e.className = 'toast ' + cls; e.innerHTML = `<b>${esc(this.t[k])}</b>${x ? `<span>${esc(x)}</span>` : ''}`; const h = $('#toasts'); while (h.children.length > (this.touch ? 0 : 1)) h.firstChild.remove(); h.append(e); setTimeout(() => e.classList.add('out'), cls === 'big' ? 3000 : 1900); setTimeout(() => e.remove(), cls === 'big' ? 3500 : 2400); }
   tip(k) { this.tp = k; }
-  tipGo(k) { this.tpb = k === 'aBagir'; const e = $('#tip'); e.textContent = this.t[this.touch ? k + 't' : k]; e.classList.add('on'); clearTimeout(this.tt); this.tt = setTimeout(() => e.classList.remove('on'), 8500); }
+  tipGo(k) { this.tpk = k; this.tpb = k === 'aBagir' || k === 'aCevap'; const e = $('#tip'); e.textContent = this.t[this.touch ? k + 't' : k]; e.classList.add('on'); clearTimeout(this.tt); this.tt = setTimeout(() => e.classList.remove('on'), 8500); }
   hint(k, act) { if (this.touch && act !== this.ak) { this.ak = act; const b = $('#bp'); b.classList.toggle('no', !act); b.querySelector('span').textContent = act ? this.t[act] : ''; b.classList.toggle('hot', act === 'cover' || act === 'steal' || act === 'peck' || act === 'kap' || act === 'at' || act === 'bagir' || act === 'adsoy'); } if (k === this.hk) return; this.hk = k; const e = $('#pr'); e.classList.toggle('on', !!k && !this.touch); if (k) e.innerHTML = `<kbd>E</kbd>` + esc(this.t[k]); }
   say(w, x, fis) { const e = $('#say'); e.classList.toggle('on', !!w); if (!w) return; e.classList.toggle('fis', !!fis); e.style.setProperty('--c', w.c); $('#say b').textContent = w.n[this.li]; $('#say p').textContent = x; }
   boss(e) { this.be = e; document.body.classList.toggle('bos', !!e); $('#boss').classList.toggle('on', !!e); if (e) $('#boss b').textContent = e.name[this.li]; }
@@ -95,7 +95,7 @@ export class UI {
     this.yer(A, cam, dt, tg, W, H);
     if (this.be && this.n % 2 === 0) { const e = this.be; $('#bb').style.transform = `scaleX(${e.hp / e.max})`; $('#boss').classList.toggle('god', e.god > 0); }
     if (A.yt != null && this.n % 6 === 0) $('#sre').textContent = this.sure(A.yt);
-    if (this.tp && !A.line && !A.q_.length) { this.tipGo(this.tp); this.tp = null; } if (A.line || this.tpb && !A.st?.bas && !A.ani) $('#tip').classList.remove('on');
+    if (this.tp && !A.line && !A.q_.length) { this.tipGo(this.tp); this.tp = null; } if (A.line || this.tpb && !A.st?.bas || this.tpk === 'aBirak' && A.pl.state === 'fly') $('#tip').classList.remove('on');
     if (this.n % 3 === 1) this.radar(A, tg);
   }
   // Hedef oku. Kamera uzayında hesaplanır: hedef arkaya geçerken yön kesintisiz kalır, ok kenarda kayar, zıplamaz

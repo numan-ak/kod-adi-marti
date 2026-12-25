@@ -19,6 +19,7 @@ import { Meydan, unpack } from './meydan.js';
 import { toW } from './meydanyer.js';
 import props from './props.json';
 import { Yer } from './dunya.js';
+import { buildGalata } from './galata.js'; import { yakinKur } from './city.js';
 import { Efekt } from './efekt.js';
 import { Ajan } from './ajan.js';
 import { cast, covers } from './dunya.js';
@@ -54,7 +55,7 @@ async function boot() {
   await step(4); buildLandmarks(scene, mat, q.hi, lamps, dyn);
   await step(3); const st = buildBuildings(scene, mat, q); ZT.push(['bina', performance.now() | 0]); const yz = setInterval(() => { $('#lp').textContent = ui.t.loads[1] + ' %' + Math.round(ind * 100); }, 200); const mey = await meyP.finally(() => clearInterval(yz)); ZT.push(['indi', performance.now() | 0]); mey.bridge = dyn.bridge; mey.build(scene); for (const [u, v] of props.trees) green.unshift(toW(u, v)); for (const [u, y, v] of props.lamps) { const [x, z] = toW(u, v); lamps.push(x, y, z); } ZT.push(['meydan', performance.now() | 0]); buildTrees(scene, q);
   await step(5); const life = new Life(scene, mat, q, dyn, water); mey.folk(scene, life.crowd); buildFlags(scene, dyn.flags); const glows = buildGlows(scene, lamps, 5);
-  await step(6); const gull = new Gull(q.low); scene.add(gull.root); ZT.push(['marti', performance.now() | 0]); const pier = buildPier(scene, dyn); ZT.push(['iskele', performance.now() | 0]); const pl = new Player(gull), inp = new Input($('#c')); inp.invert = opt.inv; inp.sens = opt.sens; const yer = new Yer(new Ground(scene, life.ferries)); pl.G = yer.build(scene, mat); const game = new Game(scene, pl, life, audio, ui); game.mey = mey; mey.whoosh = n => audio.play('kumas', Math.min(.6, .1 * n), { r: 1.6 }); mey.bell = t => { const d = Math.hypot(t.p[0] - pl.pos.x, t.p[2] - pl.pos.z); if (d < 120) audio.bell(.16 * (1 - d / 120)); };
+  await step(6); const gull = new Gull(q.low); scene.add(gull.root); ZT.push(['marti', performance.now() | 0]); const pier = buildPier(scene, dyn); ZT.push(['iskele', performance.now() | 0]); const pl = new Player(gull), inp = new Input($('#c')); inp.invert = opt.inv; inp.sens = opt.sens; buildGalata(scene, mat, q); yakinKur(40, -345, 230); const yer = new Yer(new Ground(scene, life.ferries)); pl.G = yer.build(scene, mat); const game = new Game(scene, pl, life, audio, ui); game.mey = mey; mey.whoosh = n => audio.play('kumas', Math.min(.6, .1 * n), { r: 1.6 }); mey.bell = t => { const d = Math.hypot(t.p[0] - pl.pos.x, t.p[2] - pl.pos.z); if (d < 120) audio.bell(.16 * (1 - d / 120)); };
   const fx = new Efekt(scene, q.low), kedi = await unpack('pk-kedi'), A = new Ajan({ scene, pl, inp, game, life, mey, audio, ui, fx, sky, cam, kedi, mat, yer, low: q.low }); ZT.push(['ajan', performance.now() | 0]); ui.A = A; ui.apply(); ui.hp(A);
   sadeGolge(renderer, scene, () => pl.pos);
   // açılış pozu: martı iskele babasında

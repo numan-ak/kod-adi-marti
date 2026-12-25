@@ -1,5 +1,6 @@
 // Simge yapılar
 import { sadele, hf } from './sade.js';
+import { zemin } from './galata.js';
 import * as THREE from 'three';
 import { Builder } from './build.js';
 import { ll, ground, solidRect, solidDome, slab, KIZ, sdf } from './geo.js';
@@ -79,8 +80,15 @@ export function buildLandmarks(scene, mat, hi, lamps, dyn) {
   }
   { // ---- Galata Kulesi ----
     const [x, z] = ll(28.9741, 41.0256), b = B(x, z, 0), R = 8.2, st = (l = 'stone', c = 0xe9dcc2, g = 200) => b.style(l, c, 4, g);
-    st().lathe(0, -3, 0, [[R + .8, 0], [R + .8, 6], [R + .1, 6.6]], 40); st().lathe(0, 3.6, 0, [[R + .1, 0], [R, 33]], 40);
-    for (const y of [12, 18, 24, 30]) for (let i = 0; i < 8; i++) { const a = i / 8 * 6.2832 + (y % 12 ? 0 : .39); b.style('plain', 0x1c1a18, 4); const c = Math.cos(a), s = Math.sin(a), r = R + .12, t = .55; b.quad([s * r + c * -t, y, c * r - s * -t], [s * r + c * t, y, c * r - s * t], [s * r + c * t, y + 2.1, c * r - s * t], [s * r - c * t, y + 2.1, c * r + s * t]); }
+    // gövde alttan aydınlatılır: ışık yukarı doğru azalır
+    const isi = h => 34 + 215 * Math.exp(-Math.max(0, h) / 11), kat = (y0, y1, r0, r1, n, c = 0xd9c9a8) => { const P = []; for (let i = 0; i <= n; i++) P.push([r0 + (r1 - r0) * i / n, (y1 - y0) * i / n]); st('stone', c).lathe(0, y0, 0, P, 40, { isi }); };
+    kat(-3, 3.2, R + .85, R + .85, 3, 0xb9ab90); st('stone', 0xe9dcc2, 210).lathe(0, 3.2, 0, [[R + .85, 0], [R + 1, .15], [R + 1, .4], [R + .1, .75]], 40); kat(3.9, 36.6, R + .1, R, 12);
+    st('stone', 0xe9dcc2, 120).lathe(0, 14.6, 0, [[R + .07, 0], [R + .26, .12], [R + .26, .34], [R + .05, .46]], 40);
+    const pen = (a, y, w, h, r, yan) => { const c = Math.cos(a), s = Math.sin(a), at = (t, q, k) => [s * k + c * t, y + q, c * k - s * t], kem = (t, H, k, col, g, ww) => { b.style('plain', col, 4, g, 0, ww); const N = 7, u = H - t; b.quad(at(-t, 0, k), at(t, 0, k), at(t, u, k), at(-t, u, k)); for (let i = 0; i < N; i++) { const p = Math.PI * i / N, q = Math.PI * (i + 1) / N; b.tri(at(0, u, k), at(Math.cos(p) * t, u + Math.sin(p) * t, k), at(Math.cos(q) * t, u + Math.sin(q) * t, k)); } };
+      kem(w / 2 + .22, h + .24, r + .035, 0xcdbd9b, Math.max(20, isi(y) * .8), 0); if (yan) { kem(w / 2, h, r + .075, 0xffb35a, 0, 250); { const e = .035; b.style('plain', 0x2a2018, 4); b.quad(at(-e, 0, r + .10), at(e, 0, r + .10), at(e, h, r + .10), at(-e, h, r + .10)); b.quad(at(-w / 2, h * .5 - e, r + .10), at(w / 2, h * .5 - e, r + .10), at(w / 2, h * .5 + e, r + .10), at(-w / 2, h * .5 + e, r + .10)); } } else kem(w / 2, h, r + .075, 0x0e0c0b, 0, 0); b.style('stone', 0xe9dcc2, 3, isi(y) * .8); b.quad(at(-w / 2 - .3, -.22, r + .2), at(w / 2 + .3, -.22, r + .2), at(w / 2 + .3, 0, r + .2), at(-w / 2 - .3, 0, r + .2)); };
+    [[7.4, 6, .7, 1.5], [12, 8, .8, 1.9], [17.6, 8, .8, 1.9], [23, 8, .95, 2.1], [28.6, 8, .95, 2.1]].forEach(([y, n, w, h], j) => { for (let i = 0; i < n; i++) pen(i / n * 6.2832 + j * .39, y, w, h, R + .08, (i * 5 + j * 3) % 7 < 3); });
+    // kapı: basamaklar, kemer, iki fener; meydana bakar
+    { const g = zemin(x, z + R) - ground(x, z); for (let i = 0; i < 3; i++) b.style('stone', 0xcfc6b4, 3, 120).box(0, g - .9 + i * .2, R + 1.75 - i * .42, 3.8 - i * .4, 1, 1.4); pen(0, g + .72, 1.7, 3.1, R + 1.02, 0); pen(0, g + .72, 1.35, 2.75, R + 1.06, 1); for (const s of [-1, 1]) { b.style('plain', 0x1d2326, 2).box(s * 1.45, g + 2.5, R + 1.1, .08, .08, .4); b.style('plain', 0xffc070, 1, 0, 0, 255).box(s * 1.45, g + 2.18, R + 1.28, .22, .32, .22); } }
     st().lathe(0, 36.6, 0, [[R, 0], [R + .7, .6], [R + .7, 1.1], [R, 1.3]], 40);
     // üst katlar: kemerli pencereler
     b.style('mosque', 0xefe2c8, 5, 230).lathe(0, 37.8, 0, [[R - .1, 0], [R - .1, 6]], 40, { uScale: 7, vScale: 1 / 6 });

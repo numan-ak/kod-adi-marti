@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { Builder, L } from './build.js';
 import { rng, clamp, lerp, patch, U } from './util.js';
 import { sadele, sadeLod, sadeAyna, hf } from './sade.js';
+import { Ground } from './ground.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { inPlaza } from './meydanyer.js';
 import { ll, sdf, ground, coasts, NX, NZ, X0, Z0, CELL, hG, sdfG, solidRect, KIZ } from './geo.js';
@@ -11,6 +12,8 @@ import { leafTexture, leafyTree } from './agac.js';
 // Ayrıntılı mahalle, oyuncu yaklaşınca üretilir: komutlar kaydedilir, köşeler sonra hesaplanır
 class Kayit { constructor() { this.L = []; this.v = 0; } kur(mat) { const b = new Builder(); for (const [k, a] of this.L) b[k](...a); this.L = null; return b.mesh(mat); } }
 for (const k of ['at', 'style', 'box', 'quad', 'lathe', 'hip']) Kayit.prototype[k] = function (...a) { this.L.push([k, a]); this.v = 1; return this; };
+// Zemin algısı, sonradan üretilen binaları da tanısın
+export function yakinKur(x, z, R) { for (const l of lods) if (l.kur && Math.hypot(l.x - x, l.z - z) < R + 235) { l.m = l.kur(); l.kur = null; } }
 export const lods = [], groves = [], UZ2 = 620 ** 2;
 // Uzak mahalleler sade modele geçer
 export function updateLod(p, near) { nearTrees(p); sadeLod(p); let kr_ = 0; for (const l of lods) { const d = (l.x - p.x) ** 2 + (l.z - p.z) ** 2 + p.y * p.y, n0 = d < near * near, u = l.uz && d > UZ2; if (l.kur && d < near * near * 1.7 && !kr_) { kr_ = 1; l.m = l.kur(); l.kur = null; } const n = n0 && !l.kur; l.m.visible = n; l.f.visible = !n && !u; if (l.uz) l.uz.visible = !n && u; } for (const s of supers) { const a = s.m.visible = s.L.every(l => l.uz.visible); if (a) for (const l of s.L) l.uz.visible = false; } for (const g of groves) { const d = Math.max(0, g.c.distanceTo(p) - g.r); g.m.geometry = d < (hf.on ? 40 : near * .16) ? g.hi : d < near * 1.5 ? g.lo : g.uz; g.m.castShadow = d < 150; g.u = d >= near * 1.5; g.m.visible = true; } for (const s of superG) if (s.m.visible = s.L.every(g => g.u)) for (const g of s.L) g.m.visible = false; }
@@ -113,7 +116,7 @@ export function buildBuildings(scene, mat, q, spots) {
     }
   });
   let tris = 0;
-  for (const b of chunks.values()) if (b.v) { const m = { visible: false }, f = b.far.mesh(mat, false, false); scene.add(f); f.visible = false; f.userData.far = 1; let uz = null; if (b.uz.v) { uz = b.uz.mesh(mat, false, false); uz.visible = false; scene.add(uz); } lods.push({ m, f, uz, x: b.cx, z: b.cz, kur: () => { const o = b.kur(mat); scene.add(o); return o; } }); }
+  for (const b of chunks.values()) if (b.v) { const m = { visible: false }, f = b.far.mesh(mat, false, false); scene.add(f); f.visible = false; f.userData.far = 1; let uz = null; if (b.uz.v) { uz = b.uz.mesh(mat, false, false); uz.visible = false; scene.add(uz); } lods.push({ m, f, uz, x: b.cx, z: b.cz, kur: () => { const o = b.kur(mat); scene.add(o); Ground.ekle(o); return o; } }); }
   const T = new Map(); for (const l of lods) if (l.uz) { const k = Math.floor(l.x / 1320) + ',' + Math.floor(l.z / 1320); (T.get(k) || T.set(k, []).get(k)).push(l); }
   for (const L of T.values()) if (L.length > 1) { const g = mergeGeometries(L.map(l => l.uz.geometry)); if (!g) continue; g.computeBoundingSphere(); const m = new THREE.Mesh(g, mat); m.visible = false; scene.add(m); supers.push({ m, L }); }
   return { count };

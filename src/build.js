@@ -1,6 +1,6 @@
 // Geometri kurucu ve doku atlası: şehrin tamamı tek malzemeyle çizilir
 import * as THREE from 'three';
-import { rng, patch, tileNoise } from './util.js';
+import { rng, patch, tileNoise, U } from './util.js';
 
 export const L = { plaster: 0, levant: 1, brick: 2, modern: 3, wood: 4, office: 5, shutter: 6, worn: 7, shopA: 8, shopB: 9, tile: 10, stone: 11, lead: 12, plain: 13, pave: 14, mosque: 15, ferry: 16, earth: 17, asphalt: 18, plank: 19, arches: 20 };
 const N = 21;
@@ -61,10 +61,10 @@ export function makeAtlas(T) {
 
 export function makeCityMaterial(atlas, hi) {
   return patch(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .92, metalness: 0, side: THREE.DoubleSide }), {
-    key: 'city' + hi, uniforms: { uAtlas: { value: atlas } },
+    key: 'city' + hi, uniforms: { uAtlas: { value: atlas }, uTimeF: U.uTime },
     vPars: 'attribute vec4 aux; attribute vec2 tuv; varying vec2 vT; varying vec4 vA;',
     vert: 'vT=tuv; vA=aux;',
-    fPars: `uniform mediump sampler2DArray uAtlas; varying vec2 vT; varying vec4 vA; float gGlass,gLay; vec3 gAlb;
+    fPars: `uniform float uTimeF; uniform mediump sampler2DArray uAtlas; varying vec2 vT; varying vec4 vA; float gGlass,gLay; vec3 gAlb;
       float h3(vec3 p){p=fract(p*.1031);p+=dot(p,p.zyx+31.32);return fract((p.x+p.y)*p.z);} float vn(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(mix(h3(i),h3(i+vec3(1,0,0)),f.x),mix(h3(i+vec3(0,1,0)),h3(i+vec3(1,1,0)),f.x),f.y),mix(mix(h3(i+vec3(0,0,1)),h3(i+vec3(1,0,1)),f.x),mix(h3(i+vec3(0,1,1)),h3(i+vec3(1,1,1)),f.x),f.y),f.z);} float gMic=0.;
       float h2(vec2 p){p=fract(p*vec2(.1031,.1030));p+=dot(p,p.yx+33.33);return fract((p.x+p.y)*p.x*7.13);}`,
     color: `gLay=floor(vA.x+.5); vec4 tx=texture(uAtlas,vec3(vT,gLay));
@@ -74,10 +74,10 @@ export function makeCityMaterial(atlas, hi) {
     normal: hi ? `{ float ds=length(vViewPosition); if(ds<140.){ float hh=dot(tx.rgb,vec3(.33))-gGlass*.3+gMic*.10; vec2 dh=vec2(dFdx(hh),dFdy(hh))*.055*(1.-ds/140.)*(gLay==16.?.3:1.);
       vec3 sx=dFdx(-vViewPosition),sy=dFdy(-vViewPosition); vec3 r1=cross(sy,normal),r2=cross(normal,sx); float det=dot(sx,r1); vec3 gr=sign(det)*(dh.x*r1+dh.y*r2); normal=normalize(max(abs(det),1e-9)*normal-gr);} }` : '',
     emissive: `{ float px=max(fwidth(vT.x),fwidth(vT.y))*4.; vec2 cell=floor(vT*4.); if(gLay==8.||gLay==9.) cell=vec2(floor(vT.x*4.),0.);
-      float s=h2(cell+vA.y*vec2(3.7,1.3)); float fr=(gLay==8.||gLay==9.)?.75:(gLay==16.?1.:(gLay==15.?.9:uLit*.5)); float on=step(s,fr)*uNight;
+      float s=h2(cell+floor(vA.y+.5)*vec2(3.7,1.3)); float fr=(gLay==8.||gLay==9.)?.75:(gLay==16.?1.:(gLay==15.?.9:uLit*.5)); float on=step(s,fr)*uNight;
       vec3 wc=mix(vec3(1.,.56,.22),vec3(1.,.82,.6),fract(s*17.)); if(fract(s*41.)<.06) wc=vec3(.45,.65,1.);
       float g=mix(gGlass*on,uNight*fr*.2*step(.004,tx.a+.0),smoothstep(.35,1.2,px)*step(gLay,9.));
-      if(gLay<10.||gLay==15.||gLay==16.) totalEmissiveRadiance+=wc*g*(.3+.6*fract(s*7.));
+      if(gLay<10.||gLay==15.||gLay==16.) { vec2 q=fract(vT*4.); float pd=fract(s*23.7),kn=abs(q.x-.5); float ic=mix(.55,1.25,smoothstep(.95,.35,q.y))*(1.-.45*smoothstep(.10,.34,kn)*step(pd,.55)); if(pd>.86&&gLay<8.){ vec2 b=vec2(q.x-.5+.10*sin(uTimeF*.11+s*40.),q.y-.30); ic*=1.-.80*max(smoothstep(.062,.045,length(b*vec2(1.,.85)-vec2(0.,.17))),smoothstep(.115,.095,abs(b.x))*step(b.y,.09)); } if(fract(s*41.)<.06) ic*=.65+.35*sin(uTimeF*3.1+s*50.)*sin(uTimeF*7.7); totalEmissiveRadiance+=wc*vec3(1.,.90,.74)*g*ic*(.34+.55*fract(s*7.)); }
       totalEmissiveRadiance+=gAlb*vec3(1.,.66,.36)*(vA.z/255.)*uNight*1.15;
       if(vA.w>240.) totalEmissiveRadiance+=vColor.rgb*(.04+uNight*2.2); }`
   });
@@ -118,7 +118,7 @@ export class Builder {
     return this;
   }
   // Döner yüzey; prof: [r,y] listesi. arc: [başlangıç, süre]
-  lathe(x, y, z, prof, seg = 16, { uScale, vScale, flat = 0, arc = [0, Math.PI * 2] } = {}) {
+  lathe(x, y, z, prof, seg = 16, { uScale, vScale, flat = 0, isi, arc = [0, Math.PI * 2] } = {}) {
     const rmax = Math.max(...prof.map(p => p[0])), us = uScale ?? Math.max(1, Math.round(2 * Math.PI * rmax / this.tile)); let acc = 0;
     for (let j = 0; j < prof.length - 1; j++) {
       const [r0, y0] = prof[j], [r1, y1] = prof[j + 1], dr = r1 - r0, dy = y1 - y0, len = Math.hypot(dr, dy) || 1e-6;
@@ -127,7 +127,7 @@ export class Builder {
       const n0 = nn(0), n1 = nn(1), v0 = acc, v1 = acc + (vScale ? vScale * Math.abs(dy || dr) : len / this.tile); acc = v1; const b0 = this.v;
       for (let i = 0; i <= seg; i++) {
         const a = arc[0] + arc[1] * i / seg, s = Math.sin(a), c = Math.cos(a);
-        this.vert(x + s * r0, y + y0, z + c * r0, s * n0[0], n0[1], c * n0[0], us * i / seg, v0); this.vert(x + s * r1, y + y1, z + c * r1, s * n1[0], n1[1], c * n1[0], us * i / seg, v1);
+        if (isi) this.glow = isi(y + y0); this.vert(x + s * r0, y + y0, z + c * r0, s * n0[0], n0[1], c * n0[0], us * i / seg, v0); if (isi) this.glow = isi(y + y1); this.vert(x + s * r1, y + y1, z + c * r1, s * n1[0], n1[1], c * n1[0], us * i / seg, v1);
         if (i < seg) { const k = b0 + i * 2; if (r0 > 1e-4) this.i.push(k, k + 2, k + 1); if (r1 > 1e-4) this.i.push(k + 1, k + 2, k + 3); }
       }
     }
