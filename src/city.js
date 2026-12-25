@@ -3,15 +3,21 @@ import * as THREE from 'three';
 import { Builder, L } from './build.js';
 import { rng, clamp, lerp, patch, U } from './util.js';
 import { sadele, sadeLod, sadeAyna, hf } from './sade.js';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { inPlaza } from './meydanyer.js';
 import { ll, sdf, ground, coasts, NX, NZ, X0, Z0, CELL, hG, sdfG, solidRect, KIZ } from './geo.js';
 
 import { leafTexture, leafyTree } from './agac.js';
+// Ayrıntılı mahalle, oyuncu yaklaşınca üretilir: komutlar kaydedilir, köşeler sonra hesaplanır
+class Kayit { constructor() { this.L = []; this.v = 0; } kur(mat) { const b = new Builder(); for (const [k, a] of this.L) b[k](...a); this.L = null; return b.mesh(mat); } }
+for (const k of ['at', 'style', 'box', 'quad', 'lathe', 'hip']) Kayit.prototype[k] = function (...a) { this.L.push([k, a]); this.v = 1; return this; };
 export const lods = [], groves = [], UZ2 = 620 ** 2;
 // Uzak mahalleler sade modele geçer
-export function updateLod(p, near) { nearTrees(p); sadeLod(p); for (const l of lods) { const d = (l.x - p.x) ** 2 + (l.z - p.z) ** 2 + p.y * p.y, n = d < near * near, u = l.uz && d > UZ2; l.m.visible = n; l.f.visible = !n && !u; if (l.uz) l.uz.visible = !n && u; } for (const g of groves) { const d = Math.max(0, g.c.distanceTo(p) - g.r); g.m.geometry = d < (hf.on ? 40 : near * .16) ? g.hi : d < near * 1.5 ? g.lo : g.uz; g.m.castShadow = d < 150; } }
+export function updateLod(p, near) { nearTrees(p); sadeLod(p); let kr_ = 0; for (const l of lods) { const d = (l.x - p.x) ** 2 + (l.z - p.z) ** 2 + p.y * p.y, n0 = d < near * near, u = l.uz && d > UZ2; if (l.kur && d < near * near * 1.7 && !kr_) { kr_ = 1; l.m = l.kur(); l.kur = null; } const n = n0 && !l.kur; l.m.visible = n; l.f.visible = !n && !u; if (l.uz) l.uz.visible = !n && u; } for (const s of supers) { const a = s.m.visible = s.L.every(l => l.uz.visible); if (a) for (const l of s.L) l.uz.visible = false; } for (const g of groves) { const d = Math.max(0, g.c.distanceTo(p) - g.r); g.m.geometry = d < (hf.on ? 40 : near * .16) ? g.hi : d < near * 1.5 ? g.lo : g.uz; g.m.castShadow = d < 150; g.u = d >= near * 1.5; g.m.visible = true; } for (const s of superG) if (s.m.visible = s.L.every(g => g.u)) for (const g of s.L) g.m.visible = false; }
+// Birleşik uzak parçalar: dokuz mahalle tek çizim
+const supers = [], superG = [];
 // Yansımada hep sade model kullanılır
-export function mirrorLod(on) { sadeAyna(on); for (const l of lods) { if (on) { l.w = l.m.visible; l.v = l.f.visible; l.m.visible = false; if (l.uz) { l.t = l.uz.visible; l.f.visible = false; l.uz.visible = true; } else l.f.visible = true; } else { l.m.visible = l.w; l.f.visible = l.v; if (l.uz) l.uz.visible = l.t; } } for (const g of groves) { if (on) { g.g = g.m.geometry; g.m.geometry = g.uz; if (hf.on) { g.v = g.m.visible; g.m.visible = false; } } else { g.m.geometry = g.g; if (hf.on) g.m.visible = g.v; } } }
+export function mirrorLod(on) { sadeAyna(on); if (on) { for (const s of supers) { s.v = s.m.visible; } for (const s of superG) { s.v = s.m.visible; if (hf.on) s.m.visible = false; } } for (const l of lods) { if (on) { l.w = l.m.visible; l.v = l.f.visible; l.m.visible = false; if (l.uz) { l.t = l.uz.visible; l.f.visible = false; l.uz.visible = true; } else l.f.visible = true; } else { l.m.visible = l.w; l.f.visible = l.v; if (l.uz) l.uz.visible = l.t; } } for (const g of groves) { if (on) { g.g = g.m.geometry; g.m.geometry = g.uz; if (hf.on) { g.v = g.m.visible; g.m.visible = false; } } else { g.m.geometry = g.g; if (hf.on) g.m.visible = g.v; } } if (on) for (const s of supers) { s.m.visible = true; for (const l of s.L) l.uz.visible = false; } else { for (const s of supers) s.m.visible = s.v; for (const s of superG) s.m.visible = s.v; } }
 export const keepouts = []; // [x,z,r] simge yapıların çevresi
 export const parks = [[...ll(28.9815, 41.0135), 130], [...ll(28.9840, 41.0115), 125], [...ll(28.9855, 41.0145), 95], [...ll(28.9775, 41.0070), 45], [...ll(28.9895, 41.0385), 140], [...ll(29.0150, 41.0470), 190], [...ll(29.045, 41.030), 220], [...ll(28.9645, 41.0178), 40], [...ll(29.0205, 41.0165), 90], [...ll(29.034, 41.036), 150], [...ll(29.002, 41.0425), 90]];
 const inPark = (x, z) => parks.some(p => (x - p[0]) ** 2 + (z - p[1]) ** 2 < p[2] ** 2);
@@ -67,7 +73,7 @@ const TINT = [0xf2ead8, 0xe8d3ae, 0xe6b98c, 0xd98f73, 0xc9cfc6, 0xf4f1ea, 0xd8c3
 export const green = [];
 export function buildBuildings(scene, mat, q, spots) {
   const r = rng(42), CH = 330, chunks = new Map(); let count = 0;
-  const chunk = (x, z) => { const k = Math.floor(x / CH) + ',' + Math.floor(z / CH); let c = chunks.get(k); if (!c) { chunks.set(k, c = new Builder()); c.far = new Builder(); c.uz = new Builder(); c.cx = (Math.floor(x / CH) + .5) * CH; c.cz = (Math.floor(z / CH) + .5) * CH; } return c; };
+  const chunk = (x, z) => { const k = Math.floor(x / CH) + ',' + Math.floor(z / CH); let c = chunks.get(k); if (!c) { chunks.set(k, c = new Kayit()); c.far = new Builder(); c.uz = new Builder(); c.cx = (Math.floor(x / CH) + .5) * CH; c.cz = (Math.floor(z / CH) + .5) * CH; } return c; };
   // Mahalleler: her birinin sokak yönü farklı
   const seeds = []; for (let i = 0; i < 90; i++) seeds.push([lerp(X0, 4300, r()), lerp(Z0, 2300, r()), (r() - .5) * 1.5]);
   const near = (x, z) => { let b = 1e18, k = 0; seeds.forEach((s, i) => { const d = (x - s[0]) ** 2 + (z - s[1]) ** 2; if (d < b) { b = d; k = i; } }); return k; };
@@ -107,8 +113,10 @@ export function buildBuildings(scene, mat, q, spots) {
     }
   });
   let tris = 0;
-  for (const b of chunks.values()) if (b.v) { const m = b.mesh(mat), f = b.far.mesh(mat, false, false); tris += m.geometry.index.count / 3; scene.add(m, f); f.visible = false; f.userData.far = 1; let uz = null; if (b.uz.v) { uz = b.uz.mesh(mat, false, false); uz.visible = false; scene.add(uz); } lods.push({ m, f, uz, x: b.cx, z: b.cz }); }
-  return { count, tris };
+  for (const b of chunks.values()) if (b.v) { const m = { visible: false }, f = b.far.mesh(mat, false, false); scene.add(f); f.visible = false; f.userData.far = 1; let uz = null; if (b.uz.v) { uz = b.uz.mesh(mat, false, false); uz.visible = false; scene.add(uz); } lods.push({ m, f, uz, x: b.cx, z: b.cz, kur: () => { const o = b.kur(mat); scene.add(o); return o; } }); }
+  const T = new Map(); for (const l of lods) if (l.uz) { const k = Math.floor(l.x / 1320) + ',' + Math.floor(l.z / 1320); (T.get(k) || T.set(k, []).get(k)).push(l); }
+  for (const L of T.values()) if (L.length > 1) { const g = mergeGeometries(L.map(l => l.uz.geometry)); if (!g) continue; g.computeBoundingSphere(); const m = new THREE.Mesh(g, mat); m.visible = false; scene.add(m); supers.push({ m, L }); }
+  return { count };
 }
 
 // Ağaçlar
@@ -134,8 +142,9 @@ export function buildTrees(scene, q) {
   const geos = [0, 1, 2].map(k => leafyTree(k, 1)), low = [0, 1, 2].map(k => treeGeo(k, 1)), uz = [0, 1, 2].map(k => treeGeo(k, 1, 1)), M = new THREE.Matrix4(), Q = new THREE.Quaternion(), Y = new THREE.Vector3(0, 1, 0), c = new THREE.Color(); let n = 0;
   for (const a of cells.values()) {
     const m = new THREE.InstancedMesh(geos[a[0][4]], mat, a.length); a.forEach((t, i) => { M.compose(new THREE.Vector3(t[0], t[1], t[2]), Q.setFromAxisAngle(Y, r() * 6.28), new THREE.Vector3(t[3], t[3] * (.9 + r() * .25), t[3])); m.setMatrixAt(i, M); const g = r(); c.setRGB(...(t[4] === 1 ? [.045 + g * .02, .085 + g * .03, .042] : t[4] === 2 ? [.06 + g * .03, .11 + g * .03, .042] : [.078 + g * .035, .108 + g * .028, .050 + g * .015])); m.setColorAt(i, c); trees.push({ m, i, M: M.clone(), c: c.clone(), x: t[0], y: t[1] + 4, z: t[2], k: t[4], s: t[3] }); });
-    m.castShadow = true; m.receiveShadow = true; m.computeBoundingSphere(); scene.add(m); n += a.length; const k = a[0][4]; groves.push({ m, hi: geos[k], lo: low[k], uz: uz[k], c: m.boundingSphere.center, r: m.boundingSphere.radius });
+    m.castShadow = true; m.receiveShadow = true; m.computeBoundingSphere(); scene.add(m); n += a.length; const k = a[0][4]; groves.push({ m, hi: geos[k], lo: low[k], uz: uz[k], k, c: m.boundingSphere.center, r: m.boundingSphere.radius });
   }
+  if (q.low) { const T = new Map(); for (const g of groves) { const k = g.k + ',' + Math.floor(g.c.x / 1700) + ',' + Math.floor(g.c.z / 1700); (T.get(k) || T.set(k, []).get(k)).push(g); } const C = new THREE.Color(); for (const L of T.values()) if (L.length > 1) { const m = new THREE.InstancedMesh(L[0].uz, mat, L.reduce((a, g) => a + g.m.count, 0)); let i = 0; for (const g of L) for (let j = 0; j < g.m.count; j++) { g.m.getMatrixAt(j, M); m.setMatrixAt(i, M); g.m.getColorAt(j, C); m.setColorAt(i++, C); } m.computeBoundingSphere(); m.visible = false; scene.add(m); superG.push({ m, L }); } }
   const cap = q.low ? 8 : 26; full.R = q.low ? 32 : 62; full.m = [0, 1, 2].map(k => { const m = new THREE.InstancedMesh(leafyTree(k, 0), mat, cap); m.setColorAt(0, c); m.count = 0; m.frustumCulled = false; m.castShadow = m.receiveShadow = true; scene.add(m); return m; }); full.cap = cap;
   return n;
 }

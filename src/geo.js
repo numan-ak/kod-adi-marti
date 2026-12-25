@@ -42,8 +42,11 @@ export const X0 = -1900, X1 = 4300, Z0 = -2700, Z1 = 2300, CELL = 10;
 export const NX = Math.floor((X1 - X0) / CELL) + 1, NZ = Math.floor((Z1 - Z0) / CELL) + 1;
 export const sdfG = new Float32Array(NX * NZ), hG = new Float32Array(NX * NZ);
 function hillH(x, z) { let s = 0; for (const h of hills) { const dx = x - h[0], dz = z - h[1], e = h[2] * Math.exp(-(dx * dx + dz * dz) * h[3]); s += e * e; } return Math.sqrt(s); }
+// Kıyıdan uzakta uzaklık yumuşak değişir: orada dört köşeden ara değer yeter, kıyıya yakın her hücre tam hesaplanır
+const KS = 4, kn = Math.ceil(NX / KS) + 1, kaba = new Float32Array(kn * (Math.ceil(NZ / KS) + 1)); for (let j = 0; j * KS < NZ + KS; j++) for (let i = 0; i < kn; i++) kaba[j * kn + i] = sdfExact(X0 + i * KS * CELL, Z0 + j * KS * CELL);
+const uzKiyi = (i, j) => { const a = i / KS | 0, b = j / KS | 0, k = b * kn + a, p = kaba[k], q = kaba[k + 1], r = kaba[k + kn], s = kaba[k + kn + 1]; if (Math.min(Math.abs(p), Math.abs(q), Math.abs(r), Math.abs(s)) < 260) return null; const u = i / KS - a, v = j / KS - b; return (p * (1 - u) + q * u) * (1 - v) + (r * (1 - u) + s * u) * v; };
 for (let j = 0; j < NZ; j++) for (let i = 0; i < NX; i++) {
-  const x = X0 + i * CELL, z = Z0 + j * CELL; let d = sdfExact(x, z);
+  const x = X0 + i * CELL, z = Z0 + j * CELL; let d = uzKiyi(i, j) ?? sdfExact(x, z);
   sdfG[j * NX + i] = d;
   hG[j * NX + i] = d > 0 ? 1.9 + (hillH(x, z) + 3) * smooth(18, 190, d) : Math.max(-14, d * .5 - 1.2);
 }

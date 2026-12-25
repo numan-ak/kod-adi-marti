@@ -54,7 +54,7 @@ export class UI {
   toast(k, x = '', cls = '') { const e = document.createElement('div'); e.className = 'toast ' + cls; e.innerHTML = `<b>${esc(this.t[k])}</b>${x ? `<span>${esc(x)}</span>` : ''}`; const h = $('#toasts'); while (h.children.length > (this.touch ? 0 : 1)) h.firstChild.remove(); h.append(e); setTimeout(() => e.classList.add('out'), cls === 'big' ? 3000 : 1900); setTimeout(() => e.remove(), cls === 'big' ? 3500 : 2400); }
   tip(k) { this.tp = k; }
   tipGo(k) { this.tpb = k === 'aBagir'; const e = $('#tip'); e.textContent = this.t[this.touch ? k + 't' : k]; e.classList.add('on'); clearTimeout(this.tt); this.tt = setTimeout(() => e.classList.remove('on'), 8500); }
-  hint(k, act) { if (this.touch && act !== this.ak) { this.ak = act; const b = $('#bp'); b.classList.toggle('no', !act); b.querySelector('span').textContent = act ? this.t[act] : ''; b.classList.toggle('hot', act === 'cover' || act === 'steal' || act === 'peck' || act === 'kap' || act === 'at' || act === 'bagir'); } if (k === this.hk) return; this.hk = k; const e = $('#pr'); e.classList.toggle('on', !!k && !this.touch); if (k) e.innerHTML = `<kbd>E</kbd>` + esc(this.t[k]); }
+  hint(k, act) { if (this.touch && act !== this.ak) { this.ak = act; const b = $('#bp'); b.classList.toggle('no', !act); b.querySelector('span').textContent = act ? this.t[act] : ''; b.classList.toggle('hot', act === 'cover' || act === 'steal' || act === 'peck' || act === 'kap' || act === 'at' || act === 'bagir' || act === 'adsoy'); } if (k === this.hk) return; this.hk = k; const e = $('#pr'); e.classList.toggle('on', !!k && !this.touch); if (k) e.innerHTML = `<kbd>E</kbd>` + esc(this.t[k]); }
   say(w, x, fis) { const e = $('#say'); e.classList.toggle('on', !!w); if (!w) return; e.classList.toggle('fis', !!fis); e.style.setProperty('--c', w.c); $('#say b').textContent = w.n[this.li]; $('#say p').textContent = x; }
   boss(e) { this.be = e; document.body.classList.toggle('bos', !!e); $('#boss').classList.toggle('on', !!e); if (e) $('#boss b').textContent = e.name[this.li]; }
   red(k) { const e = $('#red'); e.style.transition = 'none'; e.style.opacity = k; void e.offsetWidth; e.style.transition = 'opacity .7s'; e.style.opacity = 0; }
@@ -106,7 +106,7 @@ export class UI {
       const m = Math.max(Math.abs(u) / bX, v > 0 ? v / bT : -v / bB, 1e-4), off = w < .1 || m / w > (S.off ? .94 : 1), k = off ? 1 / m : 1 / w, x = u * k, y = v * k;
       // hedef değişince ok yeni yerine süzülür
       if (!S.p || S.p.distanceTo(tg.p) > 3) { if (S.p && S.a > .1) { S.ox += S.x - x; S.oy += S.y - y; } else S.ox = S.oy = 0; } (S.p ||= new THREE.Vector3()).copy(tg.p); const q = Math.exp(-8 * dt); S.ox *= q; S.oy *= q; S.x = x; S.y = y; S.off = off; S.r = off ? Math.atan2(u * W, v * H) : Math.PI; S.d = tg.d;
-      on = off || tg.d > 26 || ['go', 'al', 'ani', 'gizli', 'tut', 'kucak', 'kovala'].includes(A.st?.k) || !!A.ani;
+      on = off || tg.d > 26 || ['go', 'al', 'ani', 'gizli', 'tut', 'kucak', 'kovala', 'uyan', 'takip'].includes(A.st?.k) || !!A.ani;
     } else S.p = null;
     S.a += ((on ? 1 : 0) - S.a) * Math.min(1, dt * 9); if (S.a < .03) return;
     const X = S.X = clamp(((S.x + S.ox) * .5 + .5) * W, 24, W - 24), Y = S.Y = clamp((-(S.y + S.oy) * .5 + .5) * H, 24, H - 46); g.save(); g.globalAlpha = S.a; g.lineJoin = 'round'; g.translate(X, Y); if (S.off) { g.fillStyle = 'rgba(13,26,33,.85)'; g.beginPath(); g.arc(0, 0, 17, 0, 7); g.fill(); }
