@@ -2,16 +2,16 @@
 import * as THREE from 'three';
 import { Builder, L } from './build.js';
 import { rng, clamp, lerp, patch, U } from './util.js';
-import { sadeLod, sadeAyna, hf } from './sade.js';
+import { sadele, sadeLod, sadeAyna, hf } from './sade.js';
 import { inPlaza } from './meydanyer.js';
 import { ll, sdf, ground, coasts, NX, NZ, X0, Z0, CELL, hG, sdfG, solidRect, KIZ } from './geo.js';
 
 import { leafTexture, leafyTree } from './agac.js';
-export const lods = [], groves = [];
+export const lods = [], groves = [], UZ2 = 620 ** 2;
 // Uzak mahalleler sade modele geçer
-export function updateLod(p, near) { nearTrees(p); sadeLod(p); for (const l of lods) { const d = (l.x - p.x) ** 2 + (l.z - p.z) ** 2 + p.y * p.y, n = d < near * near; l.m.visible = n; l.f.visible = !n; } for (const g of groves) { const d = Math.max(0, g.c.distanceTo(p) - g.r); g.m.geometry = d < (hf.on ? 40 : near * .16) ? g.hi : d < near * 1.5 ? g.lo : g.uz; g.m.castShadow = d < 150; } }
+export function updateLod(p, near) { nearTrees(p); sadeLod(p); for (const l of lods) { const d = (l.x - p.x) ** 2 + (l.z - p.z) ** 2 + p.y * p.y, n = d < near * near, u = l.uz && d > UZ2; l.m.visible = n; l.f.visible = !n && !u; if (l.uz) l.uz.visible = !n && u; } for (const g of groves) { const d = Math.max(0, g.c.distanceTo(p) - g.r); g.m.geometry = d < (hf.on ? 40 : near * .16) ? g.hi : d < near * 1.5 ? g.lo : g.uz; g.m.castShadow = d < 150; } }
 // Yansımada hep sade model kullanılır
-export function mirrorLod(on) { sadeAyna(on); for (const l of lods) { if (on) { l.w = l.m.visible; l.m.visible = false; l.f.visible = true; } else { l.m.visible = l.w; l.f.visible = !l.w; } } for (const g of groves) { if (on) { g.g = g.m.geometry; g.m.geometry = g.uz; if (hf.on) { g.v = g.m.visible; g.m.visible = false; } } else { g.m.geometry = g.g; if (hf.on) g.m.visible = g.v; } } }
+export function mirrorLod(on) { sadeAyna(on); for (const l of lods) { if (on) { l.w = l.m.visible; l.v = l.f.visible; l.m.visible = false; if (l.uz) { l.t = l.uz.visible; l.f.visible = false; l.uz.visible = true; } else l.f.visible = true; } else { l.m.visible = l.w; l.f.visible = l.v; if (l.uz) l.uz.visible = l.t; } } for (const g of groves) { if (on) { g.g = g.m.geometry; g.m.geometry = g.uz; if (hf.on) { g.v = g.m.visible; g.m.visible = false; } } else { g.m.geometry = g.g; if (hf.on) g.m.visible = g.v; } } }
 export const keepouts = []; // [x,z,r] simge yapıların çevresi
 export const parks = [[...ll(28.9815, 41.0135), 130], [...ll(28.9840, 41.0115), 125], [...ll(28.9855, 41.0145), 95], [...ll(28.9775, 41.0070), 45], [...ll(28.9895, 41.0385), 140], [...ll(29.0150, 41.0470), 190], [...ll(29.045, 41.030), 220], [...ll(28.9645, 41.0178), 40], [...ll(29.0205, 41.0165), 90], [...ll(29.034, 41.036), 150], [...ll(29.002, 41.0425), 90]];
 const inPark = (x, z) => parks.some(p => (x - p[0]) ** 2 + (z - p[1]) ** 2 < p[2] ** 2);
@@ -38,7 +38,7 @@ export function buildTerrain(scene, mat) {
     }
     if (!land || !idx.length) continue;
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); g.setAttribute('tuv', new THREE.Float32BufferAttribute(uv, 2)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); g.setAttribute('aux', new THREE.Float32BufferAttribute(aux, 4)); g.setIndex(idx);
-    const m = new THREE.Mesh(g, mat); m.receiveShadow = true; scene.add(m);
+    const m = new THREE.Mesh(g, mat); m.receiveShadow = true; scene.add(m); if (hf.on) sadele(m, .06, .5, 260);
   }
 }
 
@@ -67,7 +67,7 @@ const TINT = [0xf2ead8, 0xe8d3ae, 0xe6b98c, 0xd98f73, 0xc9cfc6, 0xf4f1ea, 0xd8c3
 export const green = [];
 export function buildBuildings(scene, mat, q, spots) {
   const r = rng(42), CH = 330, chunks = new Map(); let count = 0;
-  const chunk = (x, z) => { const k = Math.floor(x / CH) + ',' + Math.floor(z / CH); let c = chunks.get(k); if (!c) { chunks.set(k, c = new Builder()); c.far = new Builder(); c.cx = (Math.floor(x / CH) + .5) * CH; c.cz = (Math.floor(z / CH) + .5) * CH; } return c; };
+  const chunk = (x, z) => { const k = Math.floor(x / CH) + ',' + Math.floor(z / CH); let c = chunks.get(k); if (!c) { chunks.set(k, c = new Builder()); c.far = new Builder(); c.uz = new Builder(); c.cx = (Math.floor(x / CH) + .5) * CH; c.cz = (Math.floor(z / CH) + .5) * CH; } return c; };
   // Mahalleler: her birinin sokak yönü farklı
   const seeds = []; for (let i = 0; i < 90; i++) seeds.push([lerp(X0, 4300, r()), lerp(Z0, 2300, r()), (r() - .5) * 1.5]);
   const near = (x, z) => { let b = 1e18, k = 0; seeds.forEach((s, i) => { const d = (x - s[0]) ** 2 + (z - s[1]) ** 2; if (d < b) { b = d; k = i; } }); return k; };
@@ -77,10 +77,11 @@ export function buildBuildings(scene, mat, q, spots) {
     const far = cn > 1.45, depth = far ? 19 : 12, street = far ? 13 : cn < 1.2 ? 6 : 8;
     let row = 0;
     for (let v = -R; v < R; v += depth * 2 + street + 1, row++) for (const side of [0, 1]) {
-      let u = -R + r() * 20, run = 0;
+      let u = -R + r() * 20, run = 0, gr = null; const dok = () => { // zayıf cihaz: çok uzakta yan yana üç bina tek kutu olur
+        if (!gr) return; const g = gr; gr = null; const lm = (g.a + g.b) / 2, w = g.b - g.a, x = s[0] + lm * c + g.lv * sn, z = s[1] - lm * sn + g.lv * c, h = g.t / g.n, f = chunk(g.x, g.z).uz; f.at(x, g.y, z, s[2]).style(g.lay, g.tint, 11.2, 0, g.sd).box(0, 0, 0, w, h, g.d, { top: 0, uv: [g.bay / 4, Math.round(h / 3.1) / 4, 1], ao: .75 }); if (g.fl > g.n / 2) f.style('earth', 0xa59b90, 9).quad([-w / 2, h, g.d / 2], [w / 2, h, g.d / 2], [w / 2, h, -g.d / 2], [-w / 2, h, -g.d / 2]); else f.style('tile', 0xf6e0d2, 5.2).hip(0, h, 0, w, g.d, 2.5, .5); };
       while (u < R) {
         const bays = (far ? 6 : 3) + (r() * 3 | 0), w = bays * 2.8; const lu = u + w / 2, lv = v + side * (depth + .6); u += w + .02; run += w;
-        if (run > 62 + r() * 30) { u += street; run = 0; }
+        const kir = run > 62 + r() * 30; if (kir) { u += street; run = 0; }
         const x = s[0] + lu * c + lv * sn, z = s[1] - lu * sn + lv * c;
         const d = sdf(x, z); if (d < 24 || near(x, z) !== si) continue;
         const co = coreness(x, z); if (co > 1 && r() < clamp((co - 1) * (q.low ? .8 : .42), 0, q.low ? .86 : .8)) continue; if (q.low && r() < .12) continue;
@@ -98,13 +99,15 @@ export function buildBuildings(scene, mat, q, spots) {
         if (flat) { b.style('plain', 0xb5aea4, 8).box(0, top, 0, w, .9, dd + over * 2); b.style('earth', 0x9a8f86, 9).quad([-w / 2 + .3, top + .92, dd / 2 - .3], [w / 2 - .3, top + .92, dd / 2 - .3], [w / 2 - .3, top + .92, -dd / 2 + .3], [-w / 2 + .3, top + .92, -dd / 2 + .3]); if (r() < .6) b.style('plain', 0xdedbd4, 8).box((r() - .5) * w * .5, top + .9, (r() - .5) * dd * .4, 2.6, 2.3, 3); if (r() < .4) b.style('plain', 0xeeeeec, 8, 0, 0, 220).lathe((r() - .5) * w * .5, top + .9, 2, [[.6, 0], [.6, 1.5], [0, 1.6]], 8); }
         else { b.style('tile', [0xffffff, 0xf0dcd0, 0xe2c6b6, 0xfff0e4][r() * 4 | 0], 5.2).hip(0, top, 0, w, dd + over * 2, 2.1 + r() * 1.1, .55); if (r() < .7) b.style('brick', 0xb48a76, 6).box((r() - .5) * w * .5, top + 1, (r() - .5) * dd * .5, .8, 2.6, .8); }
         const lf = b.far; lf.at(x, y0, z, s[2]).style(lay, lay === 2 ? 0xc07a5c : lay === 5 ? 0xffffff : tint, 11.2, 0, sd).box(0, 0, 0, w, top, dd + over, { top: 0, uv: [bays / 4, (fl + 1) / 4, bd], ao: .75 }); if (flat) lf.style('earth', 0xa59b90, 9).quad([-w / 2, top + .6, dd / 2], [w / 2, top + .6, dd / 2], [w / 2, top + .6, -dd / 2], [-w / 2, top + .6, -dd / 2]); else lf.style('tile', 0xf6e0d2, 5.2).hip(0, top, 0, w, dd + over * 2, 2.5, .5);
+        if (q.low) { const y2 = y0 + top; if (gr && (gr.n > 2 || Math.abs(lu - w / 2 - gr.b) > 18 || Math.abs(y0 - gr.y) > 3.5)) dok(); if (!gr) gr = { a: lu - w / 2, b: 0, lv, x, z, y: y0, t: 0, n: 0, lay, tint: lay === 2 ? 0xc07a5c : lay === 5 ? 0xffffff : tint, sd, d: dd, bay: 0, fl: 0 }; gr.b = lu + w / 2; gr.y = Math.min(gr.y, y0); gr.t += y2 - gr.y; gr.n++; gr.bay += bays; gr.fl += flat; }
         solidRect(x, z, w, dd, s[2], y0 + top + (flat ? 1 : 2.2)); count++;
         if (spots && co < .9 && flat && r() < .3) spots.push([x, y0 + top + 1, z]);
       }
+      dok();
     }
   });
   let tris = 0;
-  for (const b of chunks.values()) if (b.v) { const m = b.mesh(mat), f = b.far.mesh(mat, false, false); tris += m.geometry.index.count / 3; scene.add(m, f); f.visible = false; f.userData.far = 1; lods.push({ m, f, x: b.cx, z: b.cz }); }
+  for (const b of chunks.values()) if (b.v) { const m = b.mesh(mat), f = b.far.mesh(mat, false, false); tris += m.geometry.index.count / 3; scene.add(m, f); f.visible = false; f.userData.far = 1; let uz = null; if (b.uz.v) { uz = b.uz.mesh(mat, false, false); uz.visible = false; scene.add(uz); } lods.push({ m, f, uz, x: b.cx, z: b.cz }); }
   return { count, tris };
 }
 
