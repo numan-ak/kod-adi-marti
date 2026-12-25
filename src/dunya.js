@@ -48,7 +48,7 @@ export function kirilir(b) { const i = covers.indexOf(b); if (i < 0 || !b.mesh) 
 export function onar() { for (const b of kirik) { const p = b.mesh.geometry.attributes.position; p.array.set(b.sak, b.v0 * 3); p.needsUpdate = true; b.sak = null; b.hs = 0; covers.push(b); } kirik.length = 0; }
 export class Yer { // zemin yüksekliği ölçümü ve siperlerin kurulması
   constructor(G) { this.G = G; }
-  y(p) { const { G } = this; const tops = p.gal ? [surface(p.x, p.z) + 1.5, 42] : p.roof ? [p.b + 12] : [p.b + 1.6, p.b + 5]; for (const t of tops) { G.c = null; G.gather(p.x, t - 3, p.z, undefined, 2.2); const h = G.down(p.x, p.z, t, t - 16); if (h) return h.y; } return Math.max(p.b, surface(p.x, p.z)); }
+  y(p) { const { G } = this; const tops = p.gal ? [surface(p.x, p.z) + 1.5, 42] : p.roof ? [p.b + 12] : [p.b + 1.6, p.b + 5]; for (const t of tops) { G.c = null; G.gather(p.x, t - 3, p.z, undefined, 2.2, 14); const h = G.down(p.x, p.z, t, t - 16); if (h) { G.c = null; return h.y; } } G.c = null; return Math.max(p.b, surface(p.x, p.z)); }
   build(scene, mat) {
     const K = kinds(), names = Object.keys(K), r = rng(404), L = [[], [], []]; const near = (a, x, z, R) => a.some(q => Math.hypot(q[0] - x, q[1] - z) < R);
     const busy = [...props.seats.map(s => [...toW(s[0], s[1]), 1.9]), ...props.stalls.map(s => [...toW(s[0], s[1]), 3]), ...props.trees.map(t => [...toW(t[0], t[1]), 2.8]), ...props.lamps.map(l => [...toW(l[0], l[2]), 1.4])];

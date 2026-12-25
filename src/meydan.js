@@ -111,6 +111,7 @@ export class Meydan {
   hide(ch) { for (const f of this.F) f.hid = ch > 0 && f.fix && !f.br && f.act !== 'fish' ? 1 : 0; }
   // E ile çalınabilecek en yakın tezgâh
   stealable(P) { const [u, v] = toL(P.x, P.z); if (P.y > 5) return -1; let b = -1, bd = 1.75; props.stalls.forEach((s, i) => { const d = Math.hypot(u - s[0], v - s[1]); if (d < bd && !(this.cool?.[i] > this.t)) { bd = d; b = i; } }); return b; }
+  tur(i) { return props.stalls[i][3]; }
   steal(i) { (this.cool ||= {})[i] = this.t + 18; const f = this.ven[i]; f.chase = 6; return props.stalls[i][3]; }
   // ---- Güvercinler ----
   birds(scene) {
