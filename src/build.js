@@ -69,7 +69,7 @@ export function makeCityMaterial(atlas, hi) {
       float h2(vec2 p){p=fract(p*vec2(.1031,.1030));p+=dot(p,p.yx+33.33);return fract((p.x+p.y)*p.x*7.13);}`,
     color: `gLay=floor(vA.x+.5); vec4 tx=texture(uAtlas,vec3(vT,gLay));
       gGlass=smoothstep(.55,.9,tx.a);
-      diffuseColor.rgb=tx.rgb*mix(vColor.rgb,vec3(1.),smoothstep(.05,.35,tx.a)); { float dc=length(vWP-uCam); if(dc<16.&&gGlass<.5){ float k=smoothstep(16.,3.,dc); vec3 q=mod(vWP,vec3(512.)); float a=vn(q*9.),b=vn(q*37.),c=vn(q*120.)*smoothstep(7.,1.5,dc); gMic=(a*.35+b*.4+c*.5)*k; diffuseColor.rgb*=1.+k*((a-.5)*.22+(b-.5)*.26+(c-.35)*.30); } } gAlb=diffuseColor.rgb;`,
+      diffuseColor.rgb=tx.rgb*mix(vColor.rgb,vec3(1.),smoothstep(.05,.35,tx.a)); { float dc=length(vWP-uCam); if(dc<16.&&gGlass<.5){ float k=smoothstep(16.,3.,dc); vec3 q=mod(vWP,vec3(512.)); ${hi ? 'float a=vn(q*9.),b=vn(q*37.),c=vn(q*120.)*smoothstep(7.,1.5,dc);' : 'float a=.5,b=vn(q*31.),c=.35;'} gMic=(a*.35+b*.4+c*.5)*k; diffuseColor.rgb*=1.+k*((a-.5)*.22+(b-.5)*.26+(c-.35)*.30); } } gAlb=diffuseColor.rgb;`,
     rough: `roughnessFactor=mix(roughnessFactor,.12,gGlass); if(gLay==12.) roughnessFactor=.68; if(vA.w>200.&&vA.w<240.) roughnessFactor=.3;`,
     normal: hi ? `{ float ds=length(vViewPosition); if(ds<140.){ float hh=dot(tx.rgb,vec3(.33))-gGlass*.3+gMic*.10; vec2 dh=vec2(dFdx(hh),dFdy(hh))*.055*(1.-ds/140.)*(gLay==16.?.3:1.);
       vec3 sx=dFdx(-vViewPosition),sy=dFdy(-vViewPosition); vec3 r1=cross(sy,normal),r2=cross(normal,sx); float det=dot(sx,r1); vec3 gr=sign(det)*(dh.x*r1+dh.y*r2); normal=normalize(max(abs(det),1e-9)*normal-gr);} }` : '',

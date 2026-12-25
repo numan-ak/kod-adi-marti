@@ -1,5 +1,6 @@
 // Ortak yardımcılar: rastgelelik, gürültü, paylaşılan uniformlar, malzeme yaması
 import * as THREE from 'three';
+import { hf } from './sade.js';
 
 export const clamp = (v, a = 0, b = 1) => v < a ? a : v > b ? b : v;
 export const lerp = (a, b, t) => a + (b - a) * t;
@@ -53,6 +54,8 @@ vec3 applyFog(vec3 col,vec3 wp){
   return mix(col,skyBase(normalize(vec3(v.x,max(v.y,.015),v.z))),clamp(f,0.,1.));
 }`;
 
+// Hafif modda cam, ıslak taş ve metal için gökyüzünden ucuz yansıma
+const HF_YANSI = `\nif(roughnessFactor<.5){ vec3 hv=normalize(vWP-uCam),hn=normalize(normal*mat3(viewMatrix)); float hg=1.-roughnessFactor*2.; vec3 hr=reflect(hv,hn); hr.y=abs(hr.y)+.02; reflectedLight.indirectSpecular+=skyBase(normalize(hr))*mix(vec3(.05+.95*pow(1.-saturate(dot(-hv,hn)),5.)),diffuseColor.rgb*.7,metalnessFactor)*hg; }`;
 // Standart malzemeye yönlü sis ve isteğe bağlı ek kod enjekte eder
 export function patch(mat, o = {}) {
   mat.fog = false;
@@ -79,7 +82,7 @@ vec3 nw=normalize(vNormal);
 float up=max(0.,dot(nw,normalize((viewMatrix*vec4(0.,1.,0.,0.)).xyz))); float pd=sin(vWP.x*.61+sin(vWP.z*.37)*1.7)*sin(vWP.z*.53+sin(vWP.x*.29)*1.9); float wt=uWet*smoothstep(.75,.97,up); roughnessFactor=mix(roughnessFactor,mix(roughnessFactor*.45,.05,smoothstep(.0,.55,pd)),wt); diffuseColor.rgb*=1.-uWet*(.18+.30*smoothstep(.75,.97,up)); }`)
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>\n${o.normal || ''}`)
       .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>\n${o.emissive || ''}`)
-      .replace('#include <aomap_fragment>', `#include <aomap_fragment>\n${o.ao || ''}`)
+      .replace('#include <aomap_fragment>', `#include <aomap_fragment>\n${o.ao || ''}${hf.on ? HF_YANSI : ''}`)
       .replace('#include <opaque_fragment>', `#include <opaque_fragment>\ngl_FragColor.rgb=applyFog(gl_FragColor.rgb,vWP);`);
   };
   mat.customProgramCacheKey = () => o.key || 'base';

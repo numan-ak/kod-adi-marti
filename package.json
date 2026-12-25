@@ -9,9 +9,12 @@
     "tek": "node build.mjs tek"
   },
   "devDependencies": {
-    "three": "0.188.0",
-    "esbuild": "0.28.2",
     "@fontsource-variable/sofia-sans": "*",
-    "@fontsource-variable/sofia-sans-extra-condensed": "*"
+    "@fontsource-variable/sofia-sans-extra-condensed": "*",
+    "esbuild": "0.28.2",
+    "three": "0.188.0"
+  },
+  "dependencies": {
+    "meshoptimizer": "^1.3.0"
   }
 }

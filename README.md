@@ -35,14 +35,15 @@ Duraklatma menüsünde fotoğraf modu var: kamerayı çevir, kareyi kaydet. Oyun
 * `src/hikaye.js`: görevler, diyaloglar, hava. Yeni görev eklemek için burası yeterli.
 * `src/ajan.js`: can, silahlar, görev akışı. `src/dusman.js`: düşmanlar ve patronlar. `src/dunya.js`: siperler, mermi ışınları, bölüm alanları.
 * `src/yukle.js`: varlıkların indirilmesi. `assets/tex/k` telefonlar için küçültülmüş dokular.
+* `src/sade.js`: uzaktaki modellerin sade halleri ve zayıf cihazlar için hafif ışık hesabı.
 * `src/his.js`: seri, karşılama, kapıp fırlatma, mermi izleri, parçalanan sandıklar, tezgâh fiyatları, zorluk çarpanları.
-* `src/boss.js`: Karga Kraliçe, Tekir Paşa, Demir Kanat, Poyraz. `src/ani.js`: oynanan anılar ve son uçuş. `src/sahne.js`: kapanış sahnesi. `src/ekran.js`: telefonda yatay ekran. `src/player.js`: uçuş, yürüyüş, kamera, nişan yardımı.
+* `src/boss.js`: Karga Kraliçe, Tekir Paşa, Demir Kanat, Poyraz. `src/ani.js`: oynanan anılar ve son uçuş. `src/sahne.js`: kapanış sahnesi. `src/jenerik.js`: jenerik. `src/ekran.js`: telefonda yatay ekran. `src/player.js`: uçuş, yürüyüş, kamera, nişan yardımı.
 * `ses/`: ses kayıtları ve müzik. `ses/beste.py` müzikleri notadan üretir, `ses/elevenlabs.mjs` kendi ElevenLabs anahtarınla konuşmaları seslendirir (replikler `ses/replikler.json`).
 * `blender` klasöründeki betikler meydanı, insanları ve kediyi üretir.
 
 ## Kaynaklar
 
-* Three.js (MIT), Sofia Sans (SIL OFL).
+* Three.js (MIT), meshoptimizer (MIT), Sofia Sans (SIL OFL).
 * İnsanlar MakeHuman projesinin CC0 lisanslı taban modeli, iskeleti ve yürüyüş kaydı üzerine kuruldu. Kıyafetler Blender kumaş simülasyonuyla giydirildi.
 * Ses efektleri CC0: [Kenney](https://kenney.nl), [OpenGameArt](https://opengameart.org) katkıcıları, `game-sound-effects` paketi üzerinden.
 * Konuşmalar [elevenlabs.io](https://elevenlabs.io) ile üretildi (ücretsiz plan, ticari kullanım dışı). `ses/konusma` MIT lisansına dâhil değildir.

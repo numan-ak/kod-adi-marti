@@ -99,7 +99,7 @@ export class Life {
       o.m.position.set(T.x, y, T.z); o.m.rotation.set(-(f - y) / (o.half * .6) * .7, yaw, (s - y) / 5 * (big ? .5 : .8), 'YXZ'); o.yaw = yaw;
       if (o.v) o.v.set(D.x * o.sp, 0, D.z * o.sp);
       if (o.deck) for (const sl of [o.deck, o.hull, o.fun]) { sl.x = T.x + (sl.oz || 0) * D.x; sl.z = T.z + (sl.oz || 0) * D.z; sl.rot = yaw; sl.vx = D.x * o.sp; sl.vz = D.z * o.sp; sl.o = o; }
-      const near = T.distanceToSquared(cam) < 1.4e6; o.wake.visible = near; if (!near) continue;
+      const near = T.distanceToSquared(cam) < (this.q.low ? 2.5e5 : 1.4e6); o.wake.visible = near; if (!near || this.q.low && (this.wf = (this.wf || 0) + 1) % 3) continue;
       const p = o.wake.geometry.attributes.position, N = this.wakeN, wl = o.len * (o.kind === 'ferry' ? 3.4 : 3); for (let i = 0; i < N; i++) { const k = i / (N - 1), back = k * wl; let u = o.u + (o.half * .8 - back) / o.c.L; u = (u % 1 + 1) % 1; o.c.getPoint(o.c.getUtoTmapping(u), T); o.c.getTangent(o.c.getUtoTmapping(u), D); const hw = (o.w || o.len * .13) * .8 + back * .13; for (let j = 0; j < 5; j++) { const e = (j / 2 - 1) * hw, X = T.x + D.z * e, Z = T.z - D.x * e; p.setXYZ(i * 5 + j, X, waveY(X, Z, t) * .9 + .1, Z); } } p.needsUpdate = true;
     }
     for (const b of this.moored) { b.m.position.y = waveY(b.m.position.x, b.m.position.z, t); b.m.rotation.set(Math.sin(t * .9 + b.p) * .05, b.y + Math.sin(t * .1 + b.p) * .2, Math.sin(t * 1.2 + b.p) * .09); }

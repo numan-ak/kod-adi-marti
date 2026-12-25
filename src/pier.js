@@ -1,5 +1,6 @@
 // Açılış sahnesi: Karaköy iskelesinde dökme demir baba, halat, eski kalaslar
 import * as THREE from 'three';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { patch, rng, clamp } from './util.js';
 const cv = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return [c, c.getContext('2d')]; };
 const T = (c, s = 1) => { const t = new THREE.CanvasTexture(c); if (s) t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; return t; };
@@ -17,5 +18,9 @@ export function buildPier(scene, dyn) {
   const wood = M({ map: pm, bumpMap: pb, bumpScale: 4, roughness: .88 }, 'pi3'); const pg = [], n = 17, wd = .2, L0 = 5.4; for (let i = 0; i < n; i++) { const g = new THREE.BoxGeometry(wd - .012, .05, L0, 2, 1, 6), p = g.attributes.position, u = g.attributes.uv, ou = r(), ov = r(), ry = (r() - .5) * .006, yy = r() * .008; for (let j = 0; j < p.count; j++) { u.setXY(j, u.getX(j) * .36 + ou, u.getY(j) * 2.4 + ov); p.setXYZ(j, p.getX(j) + (i - n / 2 + .5) * wd + p.getZ(j) * ry * .3, p.getY(j) - .02 + yy, p.getZ(j) + 1.85 + (r() - .5) * .002); } pg.push(g); for (const z of [-.72, 1.9, 4.2]) for (const k of [-.05, .05]) { const b = add(new THREE.CylinderGeometry(.007, .007, .006, 8), iron); b.position.set((i - n / 2 + .5) * wd + k, .008 + yy, z); } } for (const g of pg) add(g, wood); const beam = new THREE.BoxGeometry(n * wd, .26, .16); const bu = beam.attributes.uv; for (let i = 0; i < bu.count; i++) bu.setXY(i, bu.getY(i) * .4, bu.getX(i) * 2); const bm = add(beam, wood); bm.position.set(0, -.15, -.87);
   // araba lastiği usturmaça
   const ty = new THREE.TorusGeometry(.30, .11, 14, 40), tp = ty.attributes.position; for (let i = 0; i < tp.count; i++) { const a = Math.atan2(tp.getY(i), tp.getX(i)), q = 1 + .012 * Math.sign(Math.sin(a * 44)); tp.setXY(i, tp.getX(i) * q, tp.getY(i) * q); } ty.computeVertexNormals(); const tr = add(ty, M({ color: 0x17181a, roughness: .85 }, 'pi4')); tr.position.set(.85, -.55, -1.02); add(rope([new THREE.Vector3(.85, -.27, -1.02), new THREE.Vector3(.83, -.05, -.98), new THREE.Vector3(.80, .03, -.9), new THREE.Vector3(.74, .03, -.55)], .012), rmat);
+  { // cıvata ve kalaslar malzeme başına tek parçada birleşir: 130 çizim yerine 6
+    const T = new Map(); for (const o of [...G.children]) { if (!o.isMesh || o.children.length) continue; o.updateMatrix(); (T.get(o.material) || T.set(o.material, []).get(o.material)).push(o); }
+    for (const [m, L] of T) { if (L.length < 2) continue; const A = L.map(o => { const g = o.geometry.index ? o.geometry.toNonIndexed() : o.geometry.clone(); g.applyMatrix4(o.matrix); return g; }), K = Object.keys(A[0].attributes).filter(k => A.every(g => g.attributes[k])); for (const g of A) for (const k in g.attributes) if (!K.includes(k)) g.deleteAttribute(k); const t = mergeGeometries(A); if (!t) continue; L.forEach(o => G.remove(o)); add(t, m); }
+  }
   G.updateMatrixWorld(true); return { x: bx, z: bz, y: 2.2 + .568, rot: pr.rot, G };
 }

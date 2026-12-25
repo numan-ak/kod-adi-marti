@@ -1,4 +1,5 @@
 // Simge yapılar
+import { sadele, hf } from './sade.js';
 import * as THREE from 'three';
 import { Builder } from './build.js';
 import { ll, ground, solidRect, solidDome, slab, KIZ, sdf } from './geo.js';
@@ -62,7 +63,7 @@ function mosque(id, lon, lat, rot, o) {
 }
 
 export function buildLandmarks(scene, mat, hi, lamps, dyn) {
-  const add = (b, name) => { const m = b.mesh(mat); m.name = name || ''; scene.add(m); return m; };
+  const add = (b, name) => { const m = b.mesh(mat); m.name = name || ''; scene.add(m); if (m.geometry.index.count > 3000) sadele(m, .25, .3, hf.on ? 260 : 700); return m; };
   // ---- Camiler ----
   add(mosque('yeni', 28.9716, 41.0166, 2.35, { R: 8.9, H: 36, W: 38, mins: [[-1, 1, 52, 3], [1, 1, 52, 3]] }));
   add(mosque('suleymaniye', 28.9640, 41.0160, 2.35, { R: 13.3, H: 53, W: 58, semis: 2, mins: [[-1, 1, 76, 3], [1, 1, 76, 3], [-1, 2, 56, 2], [1, 2, 56, 2]] }));
