@@ -35,7 +35,7 @@ export class Game {
   lokma() { const b = this.bite, g = this.pl.g, f = b.f, u = b.a.t / b.a.d; if (g.act !== b.a && u < .85) { this.bite = null; if (b.k) g.hold(null); return; } if (!b.k && u > .26) { b.k = 1; if (!this.food.includes(f)) { this.bite = null; return; } this.food.splice(this.food.indexOf(f), 1); const m = f.m; m.parent.remove(m); m.position.set(0, 0, f.i ? .02 : .01); m.rotation.set(0, f.i ? Math.PI / 2 : .4, 0); g.hold(m); this.audio.play('tik', .2, { r: .8 }); } if (b.k === 1 && u > .62) { const e = clamp((u - .62) / .25); if (f.i) f.m.rotation.y = Math.PI / 2 * (1 - Math.min(1, e * 2.2)); f.m.position.z = .02 - .15 * e * e; } if (u > .87) { g.hold(null); this.bite = null; this.audio.play('ye', .4); this.on.eat(16, 1); } }
   hint() { const pl = this.pl; if (pl.state !== 'perch' || pl.pin || pl.cover || pl.oto) return null; if (this.yem.st) return this.yem.st === 'tut' && !this.on.kavga?.() ? 'peck' : null; const s = this.mey?.stealable(pl.pos) ?? -1; return s >= 0 ? ['steal', 'steal1', 'steal2'][this.mey.tur(s)] : this.near() ? 'peck' : null; }
   update(dt, t) {
-    this.now = t; const P = this.pl.pos; this.yem.update(dt);
+    this.now = t; const P = this.pl.pos; this.yem.update(dt, t);
     if (this.pl.state === 'perch') { if (this.fcT > 0 && (this.fcT -= dt) <= 0) this.scatter(); else if (this.fc && this.fcT <= 0 && !this.bite && !this.pl.perchO && !this.pl.pin && Math.hypot(P.x - this.fc.x, P.z - this.fc.z) > 9) { this.clearFood(); this.scatter(); } } if (this.bite) this.lokma();
     this.parts.update(dt); if (this.pl.flapA > .25 && this.pl.state !== 'perch') { const ph = Math.floor(this.pl.g.phase / 6.283); if (ph !== this.lp) { this.lp = ph; this.audio.flap(.55 + this.pl.flapA * .5); } }
   }

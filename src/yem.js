@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import { clamp } from './util.js';
 import { toW } from './meydanyer.js';
+import { waveY } from './water.js';
 import props from './props.json';
 const V3 = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), TAU = Math.PI * 2, ez = k => { k = clamp(k); return k * k * (3 - 2 * k); };
 const h1 = i => { const s = Math.sin(i * 127.1) * 43758.5453; return s - Math.floor(s); };
@@ -33,7 +34,7 @@ export class Yem {
   constructor(G, mat) {
     this.G = G; this.mat = mat; this.st = null; this.w = 0; this.wv = 0; this.pv = V3(); const M = g => { const m = new THREE.Mesh(g, mat); m.castShadow = true; return m; };
     this.kat = [[TAU, 4.7, 3.2, 1.7].map(a => simitGeo(a)), [0, .3, .58, .86].map(misirGeo), [kestaneGeo(), kestaneGeo(1)]]; this.kocan = misirGeo(1); this.m = M(this.kat[0][0]); this.lok = [M(PARCA()), M(misirTane()), M(PARCA())]; this.lok[1].scale.setScalar(1); this.sal = new THREE.Group(); this.sal.add(this.m);
-    this.kr = new THREE.InstancedMesh(new THREE.TetrahedronGeometry(.0045), new THREE.MeshStandardMaterial({ roughness: .8 }), 36); this.kr.frustumCulled = false; this.kr.count = 0; this.kr.visible = false; this.ku = []; this.o3 = new THREE.Object3D(); G.scene.add(this.kr); this.art = [];
+    this.kr = new THREE.InstancedMesh(new THREE.TetrahedronGeometry(.0045), new THREE.MeshStandardMaterial({ roughness: .8 }), 36); this.kr.frustumCulled = false; this.kr.count = 0; this.kr.visible = false; this.at_ = []; this.ku = []; this.o3 = new THREE.Object3D(); G.scene.add(this.kr); this.art = [];
   }
   get pl() { return this.G.pl; }
   boy() { const m = this.m; m.geometry = this.kat[this.tur][Math.min(this.n, this.kat[this.tur].length - 1)]; m.scale.setScalar(this.tur ? 1 : S); }
@@ -49,6 +50,16 @@ export class Yem {
       else { const u = (t - T2) / (T3 - T2); if (al < 2) { al = 2; G.audio.flap(1.3); } P.pos.lerpVectors(p1, p2, ez(Math.min(1, u))); P.pos.y = p1.y + (p2.y - p1.y) * u * u + Math.sin(Math.min(1, u) * Math.PI) * .16; P.yaw = y1 + yon * 2.7 * ez(u); P.flapA = 1; if (u >= 1) { P.pos.copy(p2); P.hop = null; P.oto = null; P.cd = .3; P.sq = .5; G.audio.step(1); this.st = 'tut'; this.bek = 0; G.on.steal(this.tur); } }
     }; this.alindi = () => al;
   }
+  // ---- Vapur: yolcular uçan martıya simit atar, havada kapılır ----
+  vapur(dt, t) {
+    const G = this.G, P = this.pl, L = G.life?.ferries; if (!L) return; const uygun = P.state === 'fly' && !this.st && G.on.serbest?.();
+    if (uygun && (this.vt = (this.vt ?? 1) - dt) < 0) { this.vt = .3; let f = null, bd = 30; for (const q of L) { const m = q.m.position, d = Math.hypot(P.pos.x - m.x, (P.pos.y - m.y - 10) * 1.4, P.pos.z - m.z); if (d < bd) { bd = d; f = q; } }
+      if (f && this.at_.length < 2) { const m = f.m.position, a = f.yaw ?? f.m.rotation.y, c = Math.cos(a), s = Math.sin(a), T = 1.25, h = P.pos.clone().addScaledVector(P.vel, T * .7), dx = h.x - m.x, dz = h.z - m.z, lx = dx * c - dz * s, lz = clamp(dx * s + dz * c, -15, 15), k = Math.sign(lx) * 4.3, p = V3(m.x + k * c + lz * s, m.y + 10.35, m.z - k * s + lz * c); const o = h.sub(p), l = Math.hypot(o.x, o.z); if (l > 15) o.multiplyScalar(15 / l); o.y = clamp(o.y, -6, 6);
+        const e = new THREE.Mesh(this.kat[0][2], this.mat); e.castShadow = true; e.scale.setScalar(S * 1.15); e.position.copy(p); G.scene.add(e); const v = o.divideScalar(T); v.y += .5 * 7.5 * T; this.at_.push({ m: e, v, t: 0 }); this.vt = 1.5 + Math.random() * 1.6; G.on.atildi(); G.audio.play('vuv', .25, { d: p, r: 1.5 }); } }
+    if (!this.at_.length) return; const b = P.g.item.getWorldPosition(V3()); this.at_ = this.at_.filter(q => { q.t += dt; const p = q.m.position; q.v.y -= 7.5 * dt; const d = b.clone().sub(p), l = d.length(); if (uygun && l < 3.2 && q.t > .35) { q.v.lerp(d.multiplyScalar(9 / l).add(P.vel), 1 - Math.exp(-7 * dt)); } p.addScaledVector(q.v, dt); q.m.rotation.x += dt * 7; q.m.rotation.z += dt * 4;
+      if (uygun && !this.st && q.t > .3 && l < .75) { G.scene.remove(q.m); this.havada(b); return false; } if (p.y < waveY(p.x, p.z, t) || q.t > 6) { if (q.t < 6) G.parts.splash(p.x, p.z, .15, t); G.scene.remove(q.m); if (this.seri) { this.seri = 0; } return false; } return true; });
+  }
+  havada(b) { const P = this.pl, G = this.G; this.birak(); this.tur = 0; this.n = 2; this.st = 'hava'; this.ht = 0; this.boy(); this.tak(); P.g.play('peck', .22); this.seri = (this.seri || 0) + 1; b.y0 = b.y - 40; this.kirinti(b, 8, 0); G.audio.play('tik', .5, { r: .75 }); G.audio.ding(Math.min(3, this.seri)); G.on.havada(this.seri); }
   // Gagaya al: simit kenarından asılır, sallanır
   tak() { const m = this.m; m.parent?.remove(m); this.sal.add(m); this.boy(); m.position.set(0, this.tur === 0 ? -R * .92 : -.012, 0); m.rotation.set(0, this.tur === 0 ? .5 : 0, 0); this.pl.g.hold(this.sal); this.tt = 0; }
   birak() { this.pl.g.hold(null); this.m.parent?.remove(this.m); this.st = null; this.pl.oto = null; this.yp = null; }
@@ -60,8 +71,10 @@ export class Yem {
   // Yemeyi bölen bir şey olursa kalanı gagasına alıp gider
   topla() { this.lok[this.tur].parent?.remove(this.lok[this.tur]); this.st = 'tut'; this.bek = -.6; this.tak(); }
   bitti() { this.pl.g.hold(null); this.m.parent?.remove(this.m); this.st = null; if (this.tur === 1) { const k = new THREE.Mesh(this.kocan, this.mat), a = this.yp; k.castShadow = true; if (a && !this.pl.perchO) { k.position.copy(a); k.rotation.set(.4, this.yk + .6, 0); this.G.scene.add(k); this.art.push(k); if (this.art.length > 3) this.G.scene.remove(this.art.shift()); } } }
-  update(dt) {
-    const P = this.pl, g = P.g, G = this.G; if (this.st) {
+  update(dt, t) {
+    const P = this.pl, g = P.g, G = this.G; this.vapur(dt, t); if (this.st) {
+      // havada: kısa bir an sallanır, baş geriye atılır, yutulur
+      if (this.st === 'hava') { this.ht += dt; if (this.ht < .75) this.salla(dt); else { if (!this.hy) { this.hy = 1; g.play('yut', .8); } const e = ez((this.ht - 1.0) / .3); this.m.position.z = -.12 * e; this.m.scale.setScalar(S * (1 - .5 * e)); if (this.ht > 1.32) { this.hy = 0; this.birak(); G.on.eat(12, 0); G.audio.play('ye', .4); return; } } }
       if (P.state === 'dead' || P.state === 'swim') this.birak(); else if (this.st === 'kap' && P.state !== 'perch') { P.oto = null; if (this.alindi()) { this.st = 'tut'; this.bek = 0; G.on.steal(this.tur); } else this.birak(); }
       if (this.st === 'tut' || this.st === 'kap') this.salla(dt);
       if (this.st === 'tut') { this.tt += dt; const sakin = P.state === 'perch' && !P.pin && !P.cover && !P.hop && P.gs < .08 && P.shootT <= 0 && !G.on.kavga?.(); this.bek = sakin ? this.bek + dt : Math.min(this.bek, 0); if (this.bek > .75) this.ye(); if (this.tt > 60) this.birak(); }
