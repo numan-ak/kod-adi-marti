@@ -321,5 +321,23 @@ def jenerik(): # tek piyano
     for b in range(16):
         c=C[b%8]; q=up(c,3); t.n(0,q[0]-12,b*4,3.6,54,.03); [t.n(0,x,b*4+1+i,2.2,42,.04) for i,x in enumerate((q[1],q[2],q[1]))]; b>7 and pad(t,1,c,b*4,4.2,34)
     tm(t,0,0,62,0,1,True,0,32); tm(t,0,36,54,12,1,True,0,14); tm(t,0,50,52,0,1,True,24,32); t.save('jenerik',lufs=-21)
-os.makedirs(TMP,exist_ok=True); H=(kesif,catisma,patron,k2,c2,k3,c3,gizli,pkraliçe,pkedi,pdemir,ppoyraz,pjon,ani1,ani2,son1,son2,jenerik,kisa)
+# ---------- Bölüm geçişleri: köprü (boşalan sürü) ve Boğaz (Çağrı) ----------
+def yol1(): # piyano yalnız yürür, çello ezgiyi yarım bırakır
+    t=T(69,16); t.prog(0,0,100,56,96); t.prog(1,42,98,80,100); t.prog(2,49,54,44,112); t.prog(3,46,50,92,100)
+    C=[['D','F','A'],['Bb','D','F'],['G','Bb','D'],['A','C#','E'],['D','F','A'],['F','A','C'],['Bb','D','F'],['A','C#','E']]
+    for b in range(16):
+        c=C[b%8]; q=up(c,3); t.n(0,q[0]-12,b*4,3.8,58,.03)
+        for i,x in enumerate((q[0],q[2],q[1]+12,q[2])): t.n(0,x,b*4+i+.5,1.8,44+(4 if b>7 else 0),.03)
+        b>3 and pad(t,2,c,b*4,4.2,38 if b<8 else 50); b>=8 and b%2==0 and [t.n(3,x+12,b*4+2+i*.5,2,38) for i,x in enumerate(q)]
+    tm(t,1,16,88,-12,1,True,0,12,.2); tm(t,1,32,94,-12,1,True,0,30,.2); t.save('yol1',lufs=-19)
+def yol2(): # tek nota hiç susmaz; koro yarım ses yanından sürtünür
+    t=T(76,16); t.prog(0,43,104,64,90); t.prog(1,52,84,50,120); t.prog(2,47,108,64,100); t.prog(3,49,64,84,110); t.prog(4,14,52,96,120)
+    for b in range(16):
+        t.n(0,p('D2'),b*4,4.1,78); t.n(0,p('A2'),b*4,4.1,54); t.n(1,p('D4'),b*4,4.2,58+b)
+        if b%4 in (1,3): t.n(1,p('Eb4'),b*4+1,2.9,50+b)
+        if b>=4: [t.n(2,p('D2'),b*4+x,.4,v) for x,v in ((0,86),(1.5,56),(2,70),(3.5,60))]
+        if b>=8: pad(t,3,(['D','F','A'],['Bb','D','F'],['G','Bb','D'],['A','C#','E'])[b%4],b*4,4.2,56)
+        if b%4==0: t.n(4,p('D5'),b*4+2,3,52)
+    tm(t,3,32,84,-12,1,True,0,30); t.save('yol2',lufs=-19)
+os.makedirs(TMP,exist_ok=True); H=(yol1,yol2,kesif,catisma,patron,k2,c2,k3,c3,gizli,pkraliçe,pkedi,pdemir,ppoyraz,pjon,ani1,ani2,son1,son2,jenerik,kisa)
 [f() for f in H if len(sys.argv)<2 or f.__name__ in sys.argv[1:]]

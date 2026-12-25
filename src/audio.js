@@ -3,7 +3,7 @@ import { clamp } from './util.js';
 import { veri, varMi, idler } from './yukle.js';
 const LOOP = { deniz: 11.5, yagmur: 13.8, kalabalik: 13.8, pervane: 2.13773 }, PRE = { deniz: .12, yagmur: .12, kalabalik: .12, pervane: .12 };
 // Müzik döngülerinin tam uzunluğu (ses/beste.py yazdırır). Aynı bölümün keşif ve çatışma parçası ölçü ölçüsüne kilitlidir
-const MUZ = { k1: 38.4, c1: 38.4, k2: 41.73913, c2: 41.73913, k3: 40, c3: 40, gizli: 20, pkanca: 27.82609, pkralice: 33.10345, pkedi: 27.09677, pdemir: 41.14286, ppoyraz: 55.38462, pjon: 45.71429, ani1: 48, ani2: 43.63636, son1: 54.85714, jenerik: 66.2069 }, TEK = ['son2'];
+const MUZ = { k1: 38.4, c1: 38.4, k2: 41.73913, c2: 41.73913, k3: 40, c3: 40, gizli: 20, pkanca: 27.82609, pkralice: 33.10345, pkedi: 27.09677, pdemir: 41.14286, ppoyraz: 55.38462, pjon: 45.71429, ani1: 48, yol1: 55.65217, yol2: 50.52632, ani2: 43.63636, son1: 54.85714, jenerik: 66.2069 }, TEK = ['son2'];
 export class Audio {
   constructor() { this.sfx = true; this.music = true; this.vol = .9; this.B = {}; this.N = {}; this.mode = 'k1'; this.amb = 1; this.M = {}; this.want = ['k1', 'c1']; this.lst = { x: 0, y: 0, z: 0, a: 0 }; this.cnt = {}; }
   start() {

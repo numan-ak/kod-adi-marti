@@ -49,12 +49,12 @@ export class UI {
   sure(s) { return (s / 60 | 0) + ':' + String(Math.floor(s % 60)).padStart(2, '0'); }
   puan(r, M) { const e = $('#puan'); clearTimeout(this.pt_); e.classList.remove('on', 'yr'); if (!r) return; const t = this.t; $('#puan h3').textContent = M.n[this.li]; $('#puan div').innerHTML = [[1, t.pn[0]], [2, t.pn[1]], [4, this.sure(M.par) + ' ' + t.pn[2]]].map(([k, n]) => `<span class="${r.b & k ? 'v' : ''}"><i class="sm"></i>${n}</span>`).join(''); $('#puan p').textContent = t.sr + ' ' + this.sure(r.t) + (r.y ? ', +' + r.y * 8 + ' ' + t.jet : ''); void e.offsetWidth; e.classList.add('on'); this.pt_ = setTimeout(() => e.classList.remove('on'), 3300); }
   yarisSon(t, b, y) { const e = $('#puan'), T = this.t; this.on.ended(); $('#puan h3').textContent = this.sure(t); $('#puan div').innerHTML = ''; $('#puan p').textContent = y ? T.yarY : T.yarB + ' ' + this.sure(b); e.classList.add('on', 'yr'); }
-  goal(A) { const st = A.st, e = $('#goal'); if (!st || !st.o) { e.classList.remove('on'); return; } const x = st.o[this.li], tot = st.k === 'al' ? st.it.length : st.e?.length || 0, n = tot - A.left(); if (this.gx !== x) { this.gx = x; e.classList.remove('on'); void e.offsetWidth; } e.classList.add('on'); $('#goal b').textContent = x; $('#goal span').textContent = tot > 1 ? n + '/' + tot : ''; }
+  goal(A) { const st = A.st, e = $('#goal'); if (!st || !st.o) { e.classList.remove('on'); return; } const x = st.o[this.li], tot = st.k === 'al' ? st.it.length : st.e?.length || 0, n = tot - A.left(); if (this.gx !== x) { this.gx = x; e.classList.remove('on'); void e.offsetWidth; } e.classList.add('on'); $('#goal b').textContent = x; $('#goal span').textContent = st.sy != null ? st.sy : tot > 1 ? n + '/' + tot : ''; }
   jet(A) { const e = $('#jet b'); if (e.textContent !== String(A.s.jet)) { e.textContent = A.s.jet; const q = $('#jet'); q.classList.remove('pop'); void q.offsetWidth; q.classList.add('pop'); } }
   toast(k, x = '', cls = '') { const e = document.createElement('div'); e.className = 'toast ' + cls; e.innerHTML = `<b>${esc(this.t[k])}</b>${x ? `<span>${esc(x)}</span>` : ''}`; const h = $('#toasts'); while (h.children.length > (this.touch ? 0 : 1)) h.firstChild.remove(); h.append(e); setTimeout(() => e.classList.add('out'), cls === 'big' ? 3000 : 1900); setTimeout(() => e.remove(), cls === 'big' ? 3500 : 2400); }
   tip(k) { this.tp = k; }
-  tipGo(k) { const e = $('#tip'); e.textContent = this.t[this.touch ? k + 't' : k]; e.classList.add('on'); clearTimeout(this.tt); this.tt = setTimeout(() => e.classList.remove('on'), 8500); }
-  hint(k, act) { if (this.touch && act !== this.ak) { this.ak = act; const b = $('#bp'); b.classList.toggle('no', !act); b.querySelector('span').textContent = act ? this.t[act] : ''; b.classList.toggle('hot', act === 'cover' || act === 'steal' || act === 'peck' || act === 'kap' || act === 'at'); } if (k === this.hk) return; this.hk = k; const e = $('#pr'); e.classList.toggle('on', !!k && !this.touch); if (k) e.innerHTML = `<kbd>E</kbd>` + esc(this.t[k]); }
+  tipGo(k) { this.tpb = k === 'aBagir'; const e = $('#tip'); e.textContent = this.t[this.touch ? k + 't' : k]; e.classList.add('on'); clearTimeout(this.tt); this.tt = setTimeout(() => e.classList.remove('on'), 8500); }
+  hint(k, act) { if (this.touch && act !== this.ak) { this.ak = act; const b = $('#bp'); b.classList.toggle('no', !act); b.querySelector('span').textContent = act ? this.t[act] : ''; b.classList.toggle('hot', act === 'cover' || act === 'steal' || act === 'peck' || act === 'kap' || act === 'at' || act === 'bagir'); } if (k === this.hk) return; this.hk = k; const e = $('#pr'); e.classList.toggle('on', !!k && !this.touch); if (k) e.innerHTML = `<kbd>E</kbd>` + esc(this.t[k]); }
   say(w, x, fis) { const e = $('#say'); e.classList.toggle('on', !!w); if (!w) return; e.classList.toggle('fis', !!fis); e.style.setProperty('--c', w.c); $('#say b').textContent = w.n[this.li]; $('#say p').textContent = x; }
   boss(e) { this.be = e; document.body.classList.toggle('bos', !!e); $('#boss').classList.toggle('on', !!e); if (e) $('#boss b').textContent = e.name[this.li]; }
   red(k) { const e = $('#red'); e.style.transition = 'none'; e.style.opacity = k; void e.offsetWidth; e.style.transition = 'opacity .7s'; e.style.opacity = 0; }
@@ -62,6 +62,7 @@ export class UI {
   // Işık perdesi, anı görünümü, mektup
   isik(on, renk) { const e = $('#isik'); if (renk) e.className = renk; e.classList.toggle('on', !!on); }
   hatira(on, old) { document.body.classList.toggle('hatira', !!on); document.body.classList.toggle('ani', !!(on && old)); document.body.style.setProperty('--br', old || 1); $('#skip').textContent = this.touch ? this.t.skipAt : this.t.skipA; $('#tip').classList.remove('on'); }
+  gec() { $('#skip').textContent = this.touch ? this.t.skipAt : this.t.skipY; }
   baslik() { const e = $('#baslik'); e.innerHTML = `<b>${this.t.endP[0]}</b><i>${this.t.endP[1]}</i>`; e.classList.remove('on'); void e.offsetWidth; e.classList.add('on'); }
   mektup(i, n) { $('#mek p').textContent = MEK[i].t[this.li]; $('#mek b').textContent = this.t.mekB; $('#mek span').textContent = n + '/' + MEK.length; $('#mek').classList.add('on'); clearTimeout(this.mt_); this.mt_ = setTimeout(() => this.kapat(), 13000); }
   // Okuma kartı: satırlar sırayla belirir; ilk dokunuş hepsini açar, ikincisi kapatır
@@ -94,14 +95,14 @@ export class UI {
     this.yer(A, cam, dt, tg, W, H);
     if (this.be && this.n % 2 === 0) { const e = this.be; $('#bb').style.transform = `scaleX(${e.hp / e.max})`; $('#boss').classList.toggle('god', e.god > 0); }
     if (A.yt != null && this.n % 6 === 0) $('#sre').textContent = this.sure(A.yt);
-    if (this.tp && !A.line && !A.q_.length) { this.tipGo(this.tp); this.tp = null; } if (A.line) $('#tip').classList.remove('on');
+    if (this.tp && !A.line && !A.q_.length) { this.tipGo(this.tp); this.tp = null; } if (A.line || this.tpb && !A.st?.bas && !A.ani) $('#tip').classList.remove('on');
     if (this.n % 3 === 1) this.radar(A, tg);
   }
   // Hedef oku. Kamera uzayında hesaplanır: hedef arkaya geçerken yön kesintisiz kalır, ok kenarda kayar, zıplamaz
   yer(A, cam, dt, tg, W, H) {
     const g = this.ov, S = this.ys ||= { x: 0, y: 0, ox: 0, oy: 0, p: null, off: false, a: 0 }; let on = false;
     if (tg && tg.d >= 5) {
-      const V = this.V.copy(tg.p).applyMatrix4(cam.matrixWorldInverse), E_ = cam.projectionMatrix.elements, ark = Math.max(0, V.z), w = -V.z, u = V.x * E_[0], v = V.y * E_[5] * clamp(1 + 2.5 * w / V.length()) - ark * E_[0] * .9, bX = .86, bT = this.touch ? .46 : .70, bB = this.touch ? .56 : .70;
+      const V = this.V.copy(tg.p).applyMatrix4(cam.matrixWorldInverse), E_ = cam.projectionMatrix.elements, ark = Math.max(0, V.z), w = -V.z, u = V.x * E_[0], v = V.y * E_[5] * clamp(1 + 2.5 * w / V.length()) - ark * E_[0] * .9, bX = .86, bT = this.touch ? .46 : .70, bB = this.touch ? .38 : .70;
       const m = Math.max(Math.abs(u) / bX, v > 0 ? v / bT : -v / bB, 1e-4), off = w < .1 || m / w > (S.off ? .94 : 1), k = off ? 1 / m : 1 / w, x = u * k, y = v * k;
       // hedef değişince ok yeni yerine süzülür
       if (!S.p || S.p.distanceTo(tg.p) > 3) { if (S.p && S.a > .1) { S.ox += S.x - x; S.oy += S.y - y; } else S.ox = S.oy = 0; } (S.p ||= new THREE.Vector3()).copy(tg.p); const q = Math.exp(-8 * dt); S.ox *= q; S.oy *= q; S.x = x; S.y = y; S.off = off; S.r = off ? Math.atan2(u * W, v * H) : Math.PI; S.d = tg.d;
