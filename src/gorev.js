@@ -59,7 +59,50 @@ class Koru {
   hedef() { return this.al ? this.al.c : this.p; }
   sil() { this.A.scene.remove(this.m); this.A.beam.visible = false; }
 }
-export const TUR = { rota: Rota, simsek: Simsek, tasi: Tasi, koru: Koru };
+// Kule radarı döner: ışın geçerken vapur seninle kule arasında olmalı
+export const RZ = V3(.74, 0, -.67);
+class Siper {
+  constructor(A, st) { this.A = A; this.N = st.n; this.n = 0; this.a = 0; A.vapur(1); A.vap.sp = 8.5; const q = perches.find(p => p.id === 'kizkulesi'); this.k = V3(q.x, q.y + 1, q.z); this.sg = 0; this.w = 1.18; this.sy = '0/' + this.N; const P = A.pl.pos; this.a = Math.atan2(P.x - q.x, P.z - q.z) + .9; this.h = V3(); }
+  yer() { const f = this.A.vap, m = f.m.position, c = Math.cos(f.yaw), s = Math.sin(f.yaw), P = this.A.pl.pos, dx = P.x - m.x, dz = P.z - m.z, y = (m.x - this.k.x) * c - (m.z - this.k.z) * s; if (!this.sg || Math.abs(y) > 7) this.sg = Math.sign(y) || 1; const lx = dx * c - dz * s, lz = dx * s + dz * c, z = clamp(lz, -13, 13); this.h.set(m.x + this.sg * 10.5 * c + z * s, 4.2, m.z - this.sg * 10.5 * s + z * c); return this.ic = lx * this.sg > 4.5 && lx * this.sg < 20 && Math.abs(lz) < 28 && P.y < 10; }
+  up(dt, t) {
+    const A = this.A, P = A.pl.pos, ic = this.yer(); sutun(A, V3(this.h.x, 0, this.h.z), 1.5); A.beam.visible = !ic && yatay(P, this.h) > 9; const o = this.a; this.a += this.w * dt; const p = Math.atan2(P.x - this.k.x, P.z - this.k.z), fark = a => Math.atan2(Math.sin(a - p), Math.cos(a - p)), d = V3(Math.sin(this.a), -.13, Math.cos(this.a)), u = this.k.clone().addScaledVector(d, 190); A.fx.tracer(this.k, u, ic ? [.55, .10, .06] : [1.5, .16, .10], .55, .03); A.fx.tracer(this.k, u, [3, .5, .3], .07, .03);
+    if (A.dead) return; if (fark(o) < 0 && fark(o) > -1 && fark(this.a) >= 0) { if (ic) { this.n++; A.audio.ding(this.n % 3); A.ui.toast('gorm', this.sy = this.n + '/' + this.N); if (this.n >= this.N) this.bitti = 1; A.ui.goal(A); } else { A.ui.toast('gord', '', 'red'); A.audio.beep(4, 1.5); A.audio.beep(4, 1.2); for (const s of [-1, 1]) if (A.en.filter(e => e.alive && !e.obj).length < 4) { const e = A.spawn(['dron', { x: P.x + s * 14, z: P.z + 12, b: 0, h: P.y + 9, sea: 1 }]); e.aware = 1; A.inis(e); } } }
+  }
+  hedef() { return this.h; }
+  sil() { this.A.beam.visible = false; if (this.A.vap) this.A.vap.sp = 4.2; }
+}
+// Lodos: hamleler önce sesiyle ve su izleriyle haber verir, sonra savurur. Kıyıda dalga adayı süpürür
+export function lodosUp(A, dt, t) {
+  const st = A.st, L = A.lod ||= { n: 3, f: 0, d: 6, s: null }, P = A.pl; if (!st || !['siper', 'yok', 'oldur'].includes(st.k) || A.dead) { L.f = 0; return; }
+  if ((L.n -= dt) < 1.1 && !L.h) { L.h = 1; A.audio.whoosh(.8, .45); }
+  if (L.h) { const g = L.n < 0 ? 1 : .35, C = P.pos; for (let i = 0; i < 2; i++) if (Math.random() < g) { const o = C.clone().add(V3(rnd(-13, 13), rnd(-3, 4), rnd(-13, 13))).addScaledVector(RZ, -6); if (o.y > .2) A.fx.tracer(o, o.clone().addScaledVector(RZ, rnd(2, 6)), [.34, .38, .44], .018, .09); } }
+  if (L.n < 0) { const k = A.yg?.ic ? .35 : 1; if (P.state === 'fly') (P.push ||= V3()).lerp(V3().copy(RZ).multiplyScalar(12 * k), 1 - Math.exp(-7 * dt)); for (const e of A.en) if (e.alive && !e.obj && !e.boss && !e.gl && (e.air || !(e instanceof Marti)) && !e.vp) e.pos.addScaledVector(RZ, 3 * dt); if (!L.v) { L.v = 1; A.audio.whoosh(1, .32); P.shake = Math.max(P.shake, .25); } if (L.n < -1.3) Object.assign(L, { n: rnd(4, 6), h: 0, v: 0 }); }
+  if (!st.dalga) return; const M = P3(0, 0);
+  if (L.s == null) { if ((L.d -= dt) < 1.6 && !L.u) { L.u = 1; A.audio.play('sis', .7, { r: 1.2 }); A.ui.toast('dalg', '', 'red'); } if (L.d < 0) { L.s = -36; L.u = 0; L.z = new Set(); A.audio.play('deniz', 1, { r: .8 }); } return; }
+  const o = L.s; L.s += 15 * dt; const yan = V3(-RZ.z, 0, RZ.x), on = p => (p.x - M.x) * RZ.x + (p.z - M.z) * RZ.z, h = 3.4 * clamp((34 - Math.abs(L.s)) / 10); for (let i = 0; i < (A.low ? 10 : 26); i++) { const q = V3(M.x, 0, M.z).addScaledVector(RZ, L.s + rnd(-1.6, .6)).addScaledVector(yan, rnd(-27, 27)), y = Math.max(0, surface(q.x, q.z)); if (y > 5) continue; q.y = y + rnd(0, h); A.fx.b.add(q, V3(RZ.x * 9, rnd(1, 4.5), RZ.z * 9), [.70, .73, .70], .8, rnd(.45, 1.1), .8, 7, .4, 1.7); }
+  const vur = p => on(p) > o - .5 && on(p) <= L.s + .8; if (!L.z.has(P) && vur(P.pos) && P.pos.y < Math.max(0, surface(P.pos.x, P.pos.z)) + 2.2) { L.z.add(P); if (!P.cover) { A.hurt(16, P.pos.clone().addScaledVector(RZ, -2)); if (P.state === 'perch') P.launch(); P.push = V3().copy(RZ).multiplyScalar(13); P.g.isl = 1; A.audio.play('sicrat', .9, {}); } }
+  for (const e of A.en) if (e.alive && !e.obj && !e.air && !e.gl && !L.z.has(e) && vur(e.pos)) { L.z.add(e); e.hit(38, RZ, 'dalga'); if (e.alive) e.stun = Math.max(e.stun || 0, 1.7); A.fx.feathers(e.c, 4, [.8, .8, .78]); }
+  if (L.s > 36) { L.s = null; L.d = 7.5; }
+}
+
+// Karga güneş gözlüğünü kapar: meydanda kovala, düşürürsen havada tut
+class Kap {
+  constructor(A, st) { const P = A.pl; this.A = A; this.m = A.gozl.clone(); A.scene.add(this.m); this.m.visible = false; this.L = st.yol.map(([u, v, y]) => { const p = P1(u, v); return V3(p.x, y, p.z); }); this.i = 0; this.v = V3(); this.s = 0;
+    const b = P.fwd().multiplyScalar(-16), e = this.e = A.spawn(['karga', { x: P.pos.x + b.x, z: P.pos.z + b.z, b: 0, h: P.pos.y + 9, sea: 1 }]), S = this; e.hp = e.max = 170; e.aware = 1; e.key = 1; e.t = 0; this.tt = 0; A.audio.caw(e.pos, 1.3);
+    const eski = e.update.bind(e), ol = e.die.bind(e); e.die = d => { S.dus(); ol(d); };
+    e.update = (dt, t) => { if (!e.alive) { eski(dt, t); return; } e.t += dt; e.flash -= dt; const Q = A.pl.pos, d = e.pos.distanceTo(Q); let tg, sp; if (!S.s) { tg = Q.clone().add(V3(0, .45, 0)); sp = 15 + A.pl.vel.length(); if (d < 1 || e.t > 4) S.kap(); } else { let w = S.L[S.i % S.L.length]; if (Math.hypot(w.x - e.pos.x, w.z - e.pos.z) < 5) w = S.L[++S.i % S.L.length]; const z = Math.sin(e.t * 2.8) * 2.6; tg = V3(w.x + Math.cos(e.t * 2.1) * z, w.y + Math.sin(e.t * 1.9) * 1.3, w.z + z); S.tt += dt; sp = e.stun > 0 ? 5 : d > 32 ? 8 : d < 8 ? 17.5 : 15; if (S.tt > 26) sp *= .72; e.stun -= dt; } e.vel.lerp(tg.sub(e.pos).setLength(sp), 1 - Math.exp(-(S.s ? 2.6 : 9) * dt)); e.pos.addScaledVector(e.vel, dt); e.pos.y = Math.max(e.pos.y, surface(e.pos.x, e.pos.z) + .5); e.c.copy(e.pos); if (S.s === 1 && S.tt > 1.2 && d < 1.25) { A.give(e, 999, A.pl.fwd(), 'gaga'); A.audio.thud(.6); } };
+  }
+  kap() { const A = this.A; this.s = 1; A.gozl.visible = false; this.m.visible = true; A.yavas(.25, .7); A.audio.play('kumas', .9, { r: 1.3 }); A.audio.caw(this.e.pos, 1.5); A.audio.pain(); A.fx.feathers(A.pc, 7); A.pl.shake = .4; A.ui.toast('gzl', '', 'red'); for (const [x, y, z] of [[9, 7, 4], [-8, 8, 6], [5, 9, -9]]) { const k = A.spawn(['karga', { x: this.e.pos.x + x, z: this.e.pos.z + z, b: 0, h: this.e.pos.y + y, sea: 1 }]); k.aware = 1; } }
+  dus() { if (this.s > 1) return; this.s = 2; this.p = this.e.pos.clone(); this.v.copy(this.e.vel).multiplyScalar(.35).setY(5.5); this.A.gozl.visible = false; this.m.visible = true; this.A.yavas(.35, .8); }
+  up(dt) {
+    const A = this.A, m = this.m, P = A.pl.pos; if (this.bitti || !this.s) return; if (this.s === 1) { m.position.copy(this.e.pos).addScaledVector(this.e.vel, .012).y -= .10; m.rotation.set(Math.sin(A.t * 11) * .3, Math.atan2(this.e.vel.x, this.e.vel.z), Math.sin(A.t * 8) * .5); m.scale.setScalar(2.8); return; }
+    const f = Math.max(0, surface(this.p.x, this.p.z)) + .08; if (this.p.y > f) { this.v.y -= 7.5 * dt; this.p.addScaledVector(this.v, dt); m.rotation.x += dt * 7; m.rotation.z += dt * 4; if (this.p.y <= f) { this.p.y = f; this.yer = 1; A.audio.play('tik', .7, { d: this.p }); } } m.position.copy(this.p); if (Math.random() < dt * 12) A.fx.a.add(this.p, V3(rnd(-.4, .4), .6, rnd(-.4, .4)), [2.2, 1.9, 1.1], .8, .05, .6); sutun(A, V3(this.p.x, f, this.p.z), .6);
+    if (!A.dead && P.distanceTo(this.p) < 2) { this.bitti = 1; A.gozl.visible = true; m.visible = false; A.audio.ding(3); if (this.yer) A.ui.toast('gzla'); else { A.yavas(.3, .5); A.s.jet += 10; A.ui.toast('gzlh', '+10', 'big'); } }
+  }
+  hedef() { return this.s > 1 ? this.p : this.e.c; }
+  sil() { this.A.gozl.visible = true; this.A.scene.remove(this.m); this.A.beam.visible = false; }
+}
+export const TUR = { rota: Rota, simsek: Simsek, tasi: Tasi, koru: Koru, siper: Siper, kap: Kap };
 
 // Demir Kanat'ın takip ve dalış uçuşu
 export function demirAv(e, dt, t, P) {

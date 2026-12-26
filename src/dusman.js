@@ -219,6 +219,7 @@ export class Kedi extends Dusman {
 // ---------- Yok edilecek nesne ----------
 export class Nesne extends Dusman {
   constructor(A, p, k, hp) { super(A, p.x, p.y, p.z, hp || { sinyal: 130, teneke: 8, samandira: 170, trafo: 60 }[k] || 100, { sinyal: .8, teneke: .2, samandira: 1.1 }[k] || .5); this.k = k; this.obj = 1; this.drop = 0; const m = this.o = new THREE.Mesh(objGeo(k), metal()); m.castShadow = true; m.position.copy(this.pos); A.scene.add(m); this.c.y += { sinyal: .9, teneke: .13, samandira: 1.2 }[k] || .3; }
-  update(dt, t) { this.flash -= dt; if (this.k === 'samandira') { this.o.position.y = this.pos.y + Math.sin(t * 1.3 + this.pos.x) * .16; this.o.rotation.set(Math.sin(t) * .06, t * .4, 0); } }
+  update(dt, t) { this.flash -= dt; if (this.k === 'samandira') { // lodosta dalga şamandırayı örter, yalnız tepedeyken vurulur
+    const f = this.A.M?.v === 'm7', w = f ? Math.sin(t * 1.35 + this.pos.x) : 1, ok = w > -.5; this.god = ok ? 0 : 1; this.bt = damp(this.bt || 0, ok ? 0 : 1, 5, dt); if (f && ok !== this.ok_) { this.ok_ = ok; this.A.game.parts.splash(this.pos.x, this.pos.z, .8, t); } this.c.y = this.pos.y + 1.2 - this.bt * 2; this.o.position.y = this.pos.y - this.bt * 2.1 + Math.sin(t * 1.3 + this.pos.x) * .16; this.o.rotation.set(Math.sin(t) * .06, t * .4, 0); } }
   die() { this.gone = 1; const A = this.A; if (this.k === 'teneke') { A.fx.spark(this.c, 10); A.audio.can(this.pos); } else { A.fx.boom(this.c, 5); A.audio.boom(.7, this.pos); A.blast(this.c, 5, 40, null); } }
 }
