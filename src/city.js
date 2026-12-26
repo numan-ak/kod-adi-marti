@@ -6,6 +6,7 @@ import { sadele, sadeLod, sadeAyna, hf } from './sade.js';
 import { Ground } from './ground.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { inPlaza } from './meydanyer.js';
+import { HOMES } from './dunya.js';
 import { ll, sdf, ground, coasts, NX, NZ, X0, Z0, CELL, hG, sdfG, solidRect, KIZ } from './geo.js';
 
 import { leafTexture, leafyTree } from './agac.js';
@@ -78,7 +79,7 @@ export function buildQuays(scene, mat, lamps) {
 const TINT = [0xf2ead8, 0xe8d3ae, 0xe6b98c, 0xd98f73, 0xc9cfc6, 0xf4f1ea, 0xd8c3a8, 0xb9c6cf, 0xe9d9c4, 0xcf9f86, 0xefe0b9, 0xc4b6a6, 0xf0e6dc, 0xdcb7a4];
 export const green = [];
 export function buildBuildings(scene, mat, q, spots) {
-  const r = rng(42), CH = 330, chunks = new Map(); let count = 0;
+  const r = rng(42), CH = 330, chunks = new Map(), ev = HOMES[1], evA = [ev.x, ev.z]; let count = 0, evS = -1e9;
   const chunk = (x, z) => { const k = Math.floor(x / CH) + ',' + Math.floor(z / CH); let c = chunks.get(k); if (!c) { chunks.set(k, c = new Kayit()); c.far = new Builder(); c.uz = new Builder(); c.cx = (Math.floor(x / CH) + .5) * CH; c.cz = (Math.floor(z / CH) + .5) * CH; } return c; };
   // Mahalleler: her birinin sokak yönü farklı
   const seeds = []; for (let i = 0; i < 90; i++) seeds.push([lerp(X0, 4300, r()), lerp(Z0, 2300, r()), (r() - .5) * 1.5]);
@@ -108,7 +109,9 @@ export function buildBuildings(scene, mat, q, spots) {
         b.style(lay, lay === 2 ? 0xc07a5c : lay === 5 ? 0xffffff : tint, 11.2, 0, sd); const bd = Math.max(3, Math.round(dd / 2.8)) / 4;
         const over = lay === 4 || (!galata && r() < .25) ? .7 : 0; b.box(0, g0, 0, w, H, dd + over * 2, { top: 0, uv: [bays / 4, fl / 4, bd], ao: .88, bot: over > 0 });
         const top = g0 + H, flat = r() < (galata ? .3 : .22);
-        if (flat) { b.style('plain', 0xb5aea4, 8).box(0, top, 0, w, .9, dd + over * 2); b.style('earth', 0x9a8f86, 9).quad([-w / 2 + .3, top + .92, dd / 2 - .3], [w / 2 - .3, top + .92, dd / 2 - .3], [w / 2 - .3, top + .92, -dd / 2 + .3], [-w / 2 + .3, top + .92, -dd / 2 + .3]); if (r() < .6) b.style('plain', 0xdedbd4, 8).box((r() - .5) * w * .5, top + .9, (r() - .5) * dd * .4, 2.6, 2.3, 3); if (r() < .4) b.style('plain', 0xeeeeec, 8, 0, 0, 220).lathe((r() - .5) * w * .5, top + .9, 2, [[.6, 0], [.6, 1.5], [0, 1.6]], 8); }
+        if (flat) { b.style('plain', 0xb5aea4, 8).box(0, top, 0, w, .9, dd + over * 2); b.style('earth', 0x9a8f86, 9).quad([-w / 2 + .3, top + .92, dd / 2 - .3], [w / 2 - .3, top + .92, dd / 2 - .3], [w / 2 - .3, top + .92, -dd / 2 + .3], [-w / 2 + .3, top + .92, -dd / 2 + .3]); const es = []; if (r() < .6) { const bx = (r() - .5) * w * .5, bz = (r() - .5) * dd * .4; es.push([bx, bz, 1.3, 1.5]); b.style('plain', 0xdedbd4, 8).box(bx, top + .9, bz, 2.6, 2.3, 3); } if (r() < .4) { const bx = (r() - .5) * w * .5; es.push([bx, 2, .6, .6]); b.style('plain', 0xeeeeec, 8, 0, 0, 220).lathe(bx, top + .9, 2, [[.6, 0], [.6, 1.5], [0, 1.6]], 8); }
+          // Galata yuvası: şehir her cihazda başka kurulur, yuva en uygun düz çatının boş yerine oturur
+          if (Math.hypot(x - evA[0], z - evA[1]) < 48) for (let px = -w / 2 + 1; px < w / 2; px += .4) for (let pz = -dd / 2 + 1; pz < dd / 2; pz += .4) { let k = Math.min(w / 2 - .5 - Math.abs(px), dd / 2 - .5 - Math.abs(pz)); for (const e of es) k = Math.min(k, Math.hypot(Math.max(0, Math.abs(px - e[0]) - e[2]), Math.max(0, Math.abs(pz - e[1]) - e[3]))); const wx = x + px * Math.cos(s[2]) + pz * Math.sin(s[2]), wz = z - px * Math.sin(s[2]) + pz * Math.cos(s[2]), sk = Math.min(k, 3.1) * 14 - Math.hypot(wx - evA[0], wz - evA[1]) + Math.min(0, y0 + top - 52) * .8; if (sk > evS) { evS = sk; ev.x = wx; ev.z = wz; ev.b = y0 + top + .9; ev.k = k; } } }
         else { b.style('tile', [0xffffff, 0xf0dcd0, 0xe2c6b6, 0xfff0e4][r() * 4 | 0], 5.2).hip(0, top, 0, w, dd + over * 2, 2.1 + r() * 1.1, .55); if (r() < .7) b.style('brick', 0xb48a76, 6).box((r() - .5) * w * .5, top + 1, (r() - .5) * dd * .5, .8, 2.6, .8); }
         const lf = b.far; lf.at(x, y0, z, s[2]).style(lay, lay === 2 ? 0xc07a5c : lay === 5 ? 0xffffff : tint, 11.2, 0, sd).box(0, 0, 0, w, top, dd + over, { top: 0, uv: [bays / 4, (fl + 1) / 4, bd], ao: .75 }); if (flat) lf.style('earth', 0xa59b90, 9).quad([-w / 2, top + .6, dd / 2], [w / 2, top + .6, dd / 2], [w / 2, top + .6, -dd / 2], [-w / 2, top + .6, -dd / 2]); else lf.style('tile', 0xf6e0d2, 5.2).hip(0, top, 0, w, dd + over * 2, 2.5, .5);
         if (q.low) { const y2 = y0 + top; if (gr && (gr.n > 2 || Math.abs(lu - w / 2 - gr.b) > 18 || Math.abs(y0 - gr.y) > 3.5)) dok(); if (!gr) gr = { a: lu - w / 2, b: 0, lv, x, z, y: y0, t: 0, n: 0, lay, tint: lay === 2 ? 0xc07a5c : lay === 5 ? 0xffffff : tint, sd, d: dd, bay: 0, fl: 0 }; gr.b = lu + w / 2; gr.y = Math.min(gr.y, y0); gr.t += y2 - gr.y; gr.n++; gr.bay += bays; gr.fl += flat; }

@@ -60,7 +60,7 @@ export class UI {
   red(k) { const e = $('#red'); e.style.transition = 'none'; e.style.opacity = k; void e.offsetWidth; e.style.transition = 'opacity .7s'; e.style.opacity = 0; }
   wake2() { }
   // Işık perdesi, anı görünümü, mektup
-  isik(on, renk) { const e = $('#isik'); if (renk) e.className = renk; e.classList.toggle('on', !!on); }
+  isik(on, renk) { const e = $('#isik'); if (on || e.classList.contains('on')) this.isT = performance.now(); if (renk) e.className = renk; e.classList.toggle('on', !!on); }
   hatira(on, old) { document.body.classList.toggle('hatira', !!on); document.body.classList.toggle('ani', !!(on && old)); document.body.style.setProperty('--br', old || 1); $('#skip').textContent = this.touch ? this.t.skipAt : this.t.skipA; $('#tip').classList.remove('on'); }
   gec() { $('#skip').textContent = this.touch ? this.t.skipAt : this.t.skipY; }
   baslik() { const e = $('#baslik'); e.innerHTML = `<b>${this.t.endP[0]}</b><i>${this.t.endP[1]}</i>`; e.classList.remove('on'); void e.offsetWidth; e.classList.add('on'); }
@@ -71,6 +71,7 @@ export class UI {
   zaman(z) { const e = $('#zaman'); e.textContent = z[this.li]; e.classList.remove('on'); void e.offsetWidth; e.classList.add('on'); }
   kapat() { $('#mek').classList.remove('on'); }
   film(on, old) { document.body.classList.toggle('sahne', on); document.body.classList.toggle('ani', !!(on && old)); document.body.style.setProperty('--br', old || 1); this.hint(null); $('#tip').classList.remove('on'); $('#skip').textContent = this.touch ? this.t.skipt : this.t.skip; }
+  get ortulu() { return $('#iris').classList.contains('on') || $('#isik').classList.contains('on') || performance.now() - (this.isT || -1e4) < 300; }
   fade(cb) { const e = $('#iris'); e.classList.add('on'); setTimeout(() => { cb(); setTimeout(() => e.classList.remove('on'), 260); }, 620); }
   dead(on, c, wet) { $('#dead').classList.toggle('on', on); document.body.classList.toggle('gone', on); document.body.classList.remove('crit'); if (on) { $('#dead h2').textContent = wet ? this.t.deadW : this.t.deadL; $('#dead p').textContent = this.t.deadS + (c ? '. ' + this.t.lost + ': ' + c + ' ' + this.t.jet : ''); } }
   mission(M, i, big) { const c = CH[M.ch], e = $('#card'); if (!big) { this.title(M.n[this.li]); return; } $('#card svg').innerHTML = POST[M.ch]; $('#card small').textContent = this.t.ch + ' ' + (M.ch + 1); $('#card h2').textContent = c.n[this.li]; $('#card p').textContent = M.n[this.li]; e.className = 'on'; clearTimeout(this.ct); this.ct = setTimeout(() => { e.className = 'on out'; this.ct = setTimeout(() => { e.className = ''; }, 700); }, 2500); }
@@ -102,16 +103,16 @@ export class UI {
   yer(A, cam, dt, tg, W, H) {
     const g = this.ov, S = this.ys ||= { x: 0, y: 0, ox: 0, oy: 0, p: null, off: false, a: 0 }; let on = false;
     if (tg && tg.d >= 5) {
-      const V = this.V.copy(tg.p).applyMatrix4(cam.matrixWorldInverse), E_ = cam.projectionMatrix.elements, ark = Math.max(0, V.z), w = -V.z, u = V.x * E_[0], v = V.y * E_[5] * clamp(1 + 2.5 * w / V.length()) - ark * E_[0] * .9, bX = .86, bT = this.touch ? .46 : .70, bB = this.touch ? .38 : .70;
+      const V = this.V.copy(tg.p).setY(tg.p.y + (tg.y || 0)).applyMatrix4(cam.matrixWorldInverse), E_ = cam.projectionMatrix.elements, ark = Math.max(0, V.z), w = -V.z, u = V.x * E_[0], v = V.y * E_[5] * clamp(1 + 2.5 * w / V.length()) - ark * E_[0] * .9, bX = .86, bT = this.touch ? .46 : .70, bB = this.touch ? .38 : .70;
       const m = Math.max(Math.abs(u) / bX, v > 0 ? v / bT : -v / bB, 1e-4), off = w < .1 || m / w > (S.off ? .94 : 1), k = off ? 1 / m : 1 / w, x = u * k, y = v * k;
       // hedef değişince ok yeni yerine süzülür
       if (!S.p || S.p.distanceTo(tg.p) > 3) { if (S.p && S.a > .1) { S.ox += S.x - x; S.oy += S.y - y; } else S.ox = S.oy = 0; } (S.p ||= new THREE.Vector3()).copy(tg.p); const q = Math.exp(-8 * dt); S.ox *= q; S.oy *= q; S.x = x; S.y = y; S.off = off; S.r = off ? Math.atan2(u * W, v * H) : Math.PI; S.d = tg.d;
       on = off || tg.d > 26 || ['go', 'al', 'ani', 'gizli', 'tut', 'kucak', 'kovala', 'uyan', 'takip'].includes(A.st?.k) || !!A.ani;
     } else S.p = null;
     S.a += ((on ? 1 : 0) - S.a) * Math.min(1, dt * 9); if (S.a < .03) return;
-    const X = S.X = clamp(((S.x + S.ox) * .5 + .5) * W, 24, W - 24), Y = S.Y = clamp((-(S.y + S.oy) * .5 + .5) * H, 24, H - 46); g.save(); g.globalAlpha = S.a; g.lineJoin = 'round'; g.translate(X, Y); if (S.off) { g.fillStyle = 'rgba(13,26,33,.85)'; g.beginPath(); g.arc(0, 0, 17, 0, 7); g.fill(); }
+    const X = S.X = clamp(((S.x + S.ox) * .5 + .5) * W, 24, W - 24), L = S.l = (S.l ?? 1) + ((S.off ? 0 : 1) - (S.l ?? 1)) * Math.min(1, dt * 10), Y = S.Y = clamp((-(S.y + S.oy) * .5 + .5) * H - 22 * L, 24 + 22 * L, H - 46); /* ekrandaki hedefin üstünde durur, onu kapatmaz */ g.save(); g.globalAlpha = S.a; g.lineJoin = 'round'; g.translate(X, Y); if (S.off) { g.fillStyle = 'rgba(13,26,33,.85)'; g.beginPath(); g.arc(0, 0, 17, 0, 7); g.fill(); }
     g.save(); g.rotate(S.r); const z = S.off ? .82 : 1; g.scale(z, z); g.beginPath(); g.moveTo(0, -11); g.lineTo(11, 10); g.lineTo(0, 5); g.lineTo(-11, 10); g.closePath(); g.lineWidth = 3; g.strokeStyle = '#0d1a21'; g.stroke(); g.fillStyle = '#e0922f'; g.fill(); g.restore();
-    g.font = "800 19px 'Sofia Sans Extra Condensed Variable'"; g.textAlign = 'center'; g.textBaseline = 'top'; const T = Math.round(S.d) + ' m'; g.lineWidth = 4; g.strokeStyle = 'rgba(8,16,20,.8)'; g.strokeText(T, 0, S.off ? 20 : 15); g.fillStyle = '#f2e7cf'; g.fillText(T, 0, S.off ? 20 : 15); g.restore();
+    g.font = "800 19px 'Sofia Sans Extra Condensed Variable'"; g.textAlign = 'center'; g.textBaseline = 'top'; const T = Math.round(S.d) + ' m', ty = 20 - 53 * L; g.lineWidth = 4; g.strokeStyle = 'rgba(8,16,20,.8)'; g.strokeText(T, 0, ty); g.fillStyle = '#f2e7cf'; g.fillText(T, 0, ty); g.restore();
   }
   radar(A, tg) {
     const g = this.map, S = g.canvas.width, k = S / 2 / 74, P = A.pl.pos, ya = A.pl.aim.y; g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = '#12303a'; g.fillRect(0, 0, S, S); g.translate(S / 2, S / 2); g.rotate(ya); g.scale(k, k); g.translate(-P.x, -P.z); g.fillStyle = '#3b4a47'; g.strokeStyle = '#d9c79c'; g.lineWidth = .8; for (const n in coasts) { g.beginPath(); for (const p of coasts[n]) g.lineTo(p[0], p[1]); g.closePath(); g.fill(); g.stroke(); } if (A.ch === 2) { g.beginPath(); g.arc(1583, -68, 21, 0, 7); g.fill(); g.stroke(); }
