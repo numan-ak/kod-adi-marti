@@ -35,6 +35,7 @@ export class Tekir extends Kedi {
   }
   zirh(w) { if (this.carp > 0) return 1.5; this.A.once('tk', 12, () => this.A.ui.toast('tek')); return w === 'gaga' ? .5 : .16; }
   update(dt, t) {
+    if (this.gezi && this.alive) { this.t += dt; this.c.copy(this.pos).y += 1.6; this.gezi(dt, t); return; }
     this.t += dt; this.flash -= dt; if (this.god > 0) this.god -= dt; const A = this.A, P = A.pc, o = this.o; this.c.copy(this.pos).y += 1.6 + this.jy; if (!this.alive) { this.tm -= dt; this.cr = damp(this.cr, 1, 3, dt); this.yat = damp(this.yat || 0, 1.45, 4, dt); this.poz(dt, t); return; }
     const dx = P.x - this.pos.x, dz = P.z - this.pos.z, d = Math.hypot(dx, dz), Y = Math.atan2(dx, dz), don = k => { this.yaw += clamp(wrapPi(Y - this.yaw), -k * dt, k * dt); }; this.tm -= dt; let w = 0; if (A.dead) { this.st = 'pus'; this.tm = 2; }
     if (this.carp > 0) { this.carp -= dt; this.sp = 0; this.cr = damp(this.cr, 1, 8, dt); if (Math.random() < .4) A.fx.spark(this.c.clone().add(V3(rnd(-1, 1), rnd(-.6, .8), rnd(-1, 1))), 2, [.6, 2, 4.5]); if (this.carp <= 0) { this.st = 'pus'; this.tm = 2.4; A.audio.hiss(this.pos, 1.5); } this.poz(dt, t); return; }

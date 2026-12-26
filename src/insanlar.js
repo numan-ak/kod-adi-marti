@@ -31,8 +31,33 @@ export function anim(f, B, dt, want, dist) {
   const c = U.uCam.value, cx = f.x - c.x, cz = f.zz - c.z, yk = cx * cx + cz * cz < 900; let q = 0, n = 0, s = 0;
   if (yk) { // yakındaki kişi martıyı fark eder, bakar, sonra işine döner; ayaktaysa ağırlığını bacaktan bacağa geçirir
     const P = BAK.p || c, dx = P.x - f.x, dz = P.z - f.zz, d2 = dx * dx + dz * dz; if ((f.bt -= dt) < 0) { f.bk_ = !f.bk_; f.bt = f.bk_ ? 1.4 + Math.random() * 3 : 1.2 + Math.random() * 4.5; } let ty = 0, tp = 0; if (f.bk_ && d2 < 64 && f.ca !== 'photo' && f.ca !== 'chase') { const a = wrapPi(Math.atan2(dx, dz) - f.wy); if (Math.abs(a) < 2) { ty = clamp(a * .8, -1, 1); tp = clamp(Math.atan2((f.yy || 0) + (f.sit ? 1.15 : 1.6) * f.sc - P.y, Math.sqrt(d2)) * .75, -.36, .38); } }
-    f.ty = damp(f.ty, ty, 7, dt); f.tp = damp(f.tp, tp, 7, dt); f.by = damp(f.by, f.ty, 9, dt); f.bp = damp(f.bp, f.tp, 9, dt); q = clamp(f.by / 2.4, -.45, .45); n = f.bp / .0125;
+    if (!ty && f.es && f.din && f.ca !== 'phone') { const a = wrapPi(Math.atan2(f.es.x - f.x, f.es.zz - f.zz) - f.wy); if (Math.abs(a) < 2.3) { ty = clamp(a * .75, -1, 1); tp = (f.kon ? .10 * Math.sin(zmn * 5.3 + f.toh) : .06 * Math.max(0, Math.sin(zmn * 2.1 + f.toh)) ** 6 * 3); } } else if (!ty && yur(f.ca)) { ty = f.bk_ ? 0 : Math.sin(f.toh * 1.7 + Math.floor(f.bt * .5)) * .42; } f.ty = damp(f.ty, ty, 7, dt); f.tp = damp(f.tp, tp, 7, dt); f.by = damp(f.by, f.ty, 9, dt); f.bp = damp(f.bp, f.tp, 9, dt); q = clamp(f.by / 2.4, -.45, .45); n = f.bp / .0125;
     if ((f.at_ -= dt) < 0) { f.at_ = 2.5 + Math.random() * 5; f.agH = (Math.random() < .5 ? -1 : 1) * (.15 + Math.random() * .29); } f.ag = damp(f.ag, f.ca === 'idle' || f.ca === 'phone' || f.ca === 'photo' || f.ca === 'fish' ? f.agH : 0, 1.8, dt); s = f.ag;
   }
   const e = f.bl > 0 ? f.bl * f.bl * (3 - 2 * f.bl) : yk ? f.fa * B.clip[f.ca][1] % 1 : 0; OUT[0] = kare(f, B, f.ca, f.fa, 0) + q; OUT[1] = (f.bl > 0 ? kare(f, B, f.cb, f.fb, 0) : kare(f, B, f.ca, f.fa, 1)) + s; OUT[2] = Math.floor(32 + clamp(n, -31, 31)) + Math.min(.998, e); return OUT;
+}
+
+// ---------- Yüz ----------
+// Modelin gözünü, çenesini ve saç kenarını bulur: yz.x çene payı, yz.y göz yüksekliği ya da saç kenarına uzaklık
+export function yuzHazirla(g) {
+  const P = g.attributes.position, F = g.attributes.inf, C = g.attributes.col, n = P.count, D = new Float32Array(n * 2); let a = 9, b = -9, zz = -9; for (let i = 0; i < n; i++) if (F.getY(i) === 9) { a = Math.min(a, P.getY(i)); b = Math.max(b, P.getY(i)); zz = Math.max(zz, P.getZ(i)); }
+  if (b > a) { const e = (a + b) / 2, s = (b - a) / .0295, ss = (p, q, x) => { const t = clamp((x - p) / (q - p)); return t * t * (3 - 2 * t); }, sac = [];
+    for (let i = 0; i < n; i++) { const x = Math.abs(P.getX(i)), y = P.getY(i), z = P.getZ(i), f = F.getY(i); if (f === 9) { D[i * 2 + 1] = (y - a) / (b - a); C.setW(i, .62 * (C.normalized ? 1 : 255)); } else if (f === 12 && y > e - .16 * s) D[i * 2] = ss(e - .0655 * s, e - .0735 * s, y) * ss(e - .135 * s, e - .108 * s, y) * ss(zz - .085 * s, zz - .03 * s, z) * ss(.062 * s, .030 * s, x); else if (f === 0 && F.getX(i) === 19) sac.push(i); }
+    if (sac.length) { const I = g.index.array, S = new Uint8Array(n), an = i => (P.getX(i) * 2e3 | 0) + ',' + (P.getY(i) * 2e3 | 0) + ',' + (P.getZ(i) * 2e3 | 0), K = new Map(); for (const i of sac) { S[i] = 1; D[i * 2 + 1] = 1; } for (let t = 0; t < I.length; t += 3) if (S[I[t]]) for (let j = 0; j < 3; j++) { const u = an(I[t + j]), v = an(I[t + (j + 1) % 3]); if (u === v) continue; const k = u < v ? u + '|' + v : v + '|' + u, q = K.get(k); if (q) q[1]++; else K.set(k, [I[t + j], 1]); }
+      const E = [...K.values()].filter(q => q[1] === 1).map(q => q[0]); if (E.length) for (const i of sac) { let m = 9; for (const j of E) m = Math.min(m, Math.hypot(P.getX(i) - P.getX(j), P.getY(i) - P.getY(j), P.getZ(i) - P.getZ(j))); D[i * 2 + 1] = clamp(m / (.034 * s)); } } }
+  g.setAttribute('yz', new THREE.BufferAttribute(D, 2)); C.needsUpdate = true;
+}
+// iA.w: kişinin tohumu (0..63), göz kapağı (0..15), ağız (0..15)
+export const YUZ_V = 'attribute vec2 yz; varying vec2 vYz; varying vec3 vKi;', YUZ_G = '{ float w=iA.w; vKi=vec3(floor(w/256.),floor(mod(w,256.)/16.)/15.,mod(w,16.)/15.); vYz=yz; transformed.y-=yz.x*vKi.z*.0095; transformed.z-=yz.x*vKi.z*.004; }';
+export const YUZ_F = `varying vec2 vYz; varying vec3 vKi; float kh(float x){ return fract(sin(x*91.345)*4375.85); }
+vec3 tenR(vec3 c){ float s=kh(floor(vKi.x+.5)+1.); float l=dot(c,vec3(.3,.55,.15)); c=mix(vec3(l)*vec3(1.10,.98,.90),c,.72); return c*mix(vec3(1.02,.98,.94),vec3(1.62,1.56,1.50),s*s*.5+s*.5); }
+vec3 sacR(){ float s=kh(floor(vKi.x+.5)+7.); return s<.30?vec3(.006,.005,.005):s<.58?vec3(.026,.014,.008):s<.78?vec3(.060,.032,.016):s<.88?vec3(.14,.082,.040):vec3(.20,.195,.19); }`;
+let zmn = 0; export const zamanla = dt => { zmn += dt; };
+// Göz kırpma, sohbet ve ağız. Yan yana duranlar birbirine döner, sırayla konuşur
+export function yuz(f, dt, F) {
+  f.toh ??= Math.random() * 64 | 0; const c = U.uCam.value, dx = f.x - c.x, dz = f.zz - c.z, yk = dx * dx + dz * dz < 520; if (!yk) return f.toh * 256;
+  if ((f.kg = (f.kg ?? Math.random() * 4) - dt) < 0) f.kg = Math.random() < .14 ? .26 : 1.6 + Math.random() * 3.8; const kp = f.kg < .17 ? Math.sin(f.kg / .17 * Math.PI) : 0;
+  if (f.es === undefined && (f.sit || f.still || f.act)) { let b = null, m = 2.3; for (const o of F) if (o !== f && o.x !== undefined && (o.sit || o.still || o.act) && Math.abs((o.yy || 0) - (f.yy || 0)) < .6) { const d = Math.hypot(o.x - f.x, o.zz - f.zz); if (d < m) { m = d; b = o; } } f.es = b; }
+  let ko = 0; f.kon = 0; if (f.es && f.ca !== 'phone') { const id = f.toh + f.es.toh | 0, sl = Math.floor(zmn / 3.4 + id * .37), h = Math.abs(Math.sin(sl * 12.9898 + id * 4.1)) * 10 % 1, ben = f.toh > f.es.toh || f.toh === f.es.toh && f.x > f.es.x; f.din = h < .82; if (h < .82 && ben === h < .41) ko = 1; } else if (f.ca === 'phone') ko = Math.sin(zmn * .5 + f.toh) > .1 ? 1 : 0; else if (f.vendor) ko = Math.sin(zmn * .7 + f.toh) > .55 ? 1.25 : 0;
+  f.kon = ko; const s = zmn * 9 + f.toh; f.ag2 = damp(f.ag2 || 0, ko * clamp(.30 + .55 * Math.sin(s) * Math.sin(s * .43 + 1.3) + .3 * Math.sin(s * 1.9)), 22, dt); return f.toh * 256 + (kp * 15 | 0) * 16 + (clamp(f.ag2) * 15 | 0);
 }
