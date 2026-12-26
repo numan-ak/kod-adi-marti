@@ -63,9 +63,9 @@ export class Sky {
     L.target.position.set(x, 0, z); L.position.copy(this.dir).multiplyScalar(450).add(L.target.position); L.target.updateMatrixWorld(); L.updateMatrixWorld();
   }
   env(renderer, now, force) {
-    if (this.hemi) { const h = this.hemi, z = U.uZen.value, o = U.uHor.value, k = Math.PI * (.95 - .2 * clamp(this.e * 1.6)), g = (c, a, b) => { const l = c.r * .25 + c.g * .5 + c.b * .25; c.setRGB(lerp(l, c.r, .62) * 1.05 * a, lerp(l, c.g, .62) * a, lerp(l, c.b, .62) * .95 * a); }; h.intensity = 1; h.color.copy(z).lerp(o, .55); g(h.color, k); h.groundColor.copy(z).add(o).multiplyScalar(.16).lerp(o, .12); g(h.groundColor, k); return; }
+    if (this.hemi) { const h = this.hemi, z = U.uZen.value, o = U.uHor.value, k = Math.PI * (.95 - .2 * clamp(this.e * 1.6)) * lerp(1, this.gk || 1, this.night), g = (c, a, b) => { const l = c.r * .25 + c.g * .5 + c.b * .25; c.setRGB(lerp(l, c.r, .62) * 1.05 * a, lerp(l, c.g, .62) * a, lerp(l, c.b, .62) * .95 * a); }; h.intensity = 1; h.color.copy(z).lerp(o, .55); g(h.color, k); h.groundColor.copy(z).add(o).multiplyScalar(.16).lerp(o, .12); g(h.groundColor, k); return; }
     if (!force && now - this.envT < this.q.envEvery) return; this.envT = now;
     this.pm ||= new THREE.PMREMGenerator(renderer); const tm = renderer.toneMapping; renderer.toneMapping = THREE.NoToneMapping;
-    const rt = this.pm.fromScene(this.envScene, 0, 1, 200, { size: 64 }); renderer.toneMapping = tm; this.scene.environment = rt.texture; this.scene.environmentIntensity = .95 - .2 * clamp(this.e * 1.6); this.rt?.dispose(); this.rt = rt;
+    const rt = this.pm.fromScene(this.envScene, 0, 1, 200, { size: 64 }); renderer.toneMapping = tm; this.scene.environment = rt.texture; this.scene.environmentIntensity = (.95 - .2 * clamp(this.e * 1.6)) * lerp(1, this.gk || 1, this.night); this.rt?.dispose(); this.rt = rt;
   }
 }
