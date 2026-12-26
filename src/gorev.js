@@ -163,5 +163,5 @@ const AC = {
   m8: { c: [n(P3, 46, 30, 7), n(P3, 36, 13, 17)], b: [n(P3, 4, 0, 14), n(P3, 6, 0, 28)] }
 };
 export const AC_SURE = 3.6;
-export function acilis(A) { const q = AC[A.M.v]; if (!q || A.L_yaris) return false; A.cine = { t: 0, d: AC_SURE, ac: q }; return true; }
+export function acilis(A) { const q = AC[A.M.v]; if (!q || A.L_yaris) return false; A.cine = { t: 0, d: AC_SURE, ac: q }; A.kalk(q.c[0]); return true; }
 export function acKamera(c, cam) { const u = clamp(c.t / c.d), k = u * u * (3 - 2 * u), a = c.ac; cam.position.lerpVectors(a.c[0], a.c[1], k); const b = a.b[0].clone().lerp(a.b[1], k); cam.up.set(0, 1, 0); cam.lookAt(b); const f = lerp(46, 40, k); if (cam.fov !== f) { cam.fov = f; cam.updateProjectionMatrix(); } }
