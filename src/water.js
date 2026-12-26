@@ -71,7 +71,7 @@ export class Water {
           #include <colorspace_fragment>
         }`
     });
-    this.mesh = new THREE.Mesh(g, this.mat); this.mesh.frustumCulled = false; scene.add(this.mesh); this.scene = scene;
+    this.mesh = new THREE.Mesh(g, this.mat); this.mesh.frustumCulled = false; this.mesh.renderOrder = 1; scene.add(this.mesh); this.scene = scene;
     this.vc = new THREE.PerspectiveCamera(); this.clip = new THREE.Vector4(); this.pl = new THREE.Plane();
   }
   resize(w, h) { const s = this.q.mirror; if (this.rt) this.rt.setSize(Math.max(64, w * s | 0), Math.max(64, h * s | 0)); }

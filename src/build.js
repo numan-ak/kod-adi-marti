@@ -73,13 +73,13 @@ export function makeCityMaterial(atlas, hi) {
     rough: `roughnessFactor=mix(roughnessFactor,.12,gGlass); if(gLay==12.) roughnessFactor=.68; if(vA.w>200.&&vA.w<240.) roughnessFactor=.3;`,
     normal: hi ? `{ float ds=length(vViewPosition); if(ds<140.){ float hh=dot(tx.rgb,vec3(.33))-gGlass*.3+gMic*.10; vec2 dh=vec2(dFdx(hh),dFdy(hh))*.055*(1.-ds/140.)*(gLay==16.?.3:1.);
       vec3 sx=dFdx(-vViewPosition),sy=dFdy(-vViewPosition); vec3 r1=cross(sy,normal),r2=cross(normal,sx); float det=dot(sx,r1); vec3 gr=sign(det)*(dh.x*r1+dh.y*r2); normal=normalize(max(abs(det),1e-9)*normal-gr);} }` : '',
-    emissive: `{ float px=max(fwidth(vT.x),fwidth(vT.y))*4.; vec2 cell=floor(vT*4.); if(gLay==8.||gLay==9.) cell=vec2(floor(vT.x*4.),0.);
+    emissive: `if(uNight>0.){ float px=max(fwidth(vT.x),fwidth(vT.y))*4.; vec2 cell=floor(vT*4.); if(gLay==8.||gLay==9.) cell=vec2(floor(vT.x*4.),0.);
       float s=h2(cell+floor(vA.y+.5)*vec2(3.7,1.3)); float fr=(gLay==8.||gLay==9.)?.75:(gLay==16.?1.:(gLay==15.?.9:uLit*.5)); float on=step(s,fr)*uNight;
       vec3 wc=mix(vec3(1.,.56,.22),vec3(1.,.82,.6),fract(s*17.)); if(fract(s*41.)<.06) wc=vec3(.45,.65,1.);
       float g=mix(gGlass*on,uNight*fr*.2*step(.004,tx.a+.0),smoothstep(.35,1.2,px)*step(gLay,9.));
       if(gLay<10.||gLay==15.||gLay==16.) { vec2 q=fract(vT*4.); float pd=fract(s*23.7),kn=abs(q.x-.5); float ic=mix(.55,1.25,smoothstep(.95,.35,q.y))*(1.-.45*smoothstep(.10,.34,kn)*step(pd,.55)); if(pd>.86&&gLay<8.){ vec2 b=vec2(q.x-.5+.10*sin(uTimeF*.11+s*40.),q.y-.30); ic*=1.-.80*max(smoothstep(.062,.045,length(b*vec2(1.,.85)-vec2(0.,.17))),smoothstep(.115,.095,abs(b.x))*step(b.y,.09)); } if(fract(s*41.)<.06) ic*=.65+.35*sin(uTimeF*3.1+s*50.)*sin(uTimeF*7.7); totalEmissiveRadiance+=wc*vec3(1.,.90,.74)*g*ic*(.34+.55*fract(s*7.)); }
       totalEmissiveRadiance+=gAlb*vec3(1.,.66,.36)*(vA.z/255.)*uNight*1.15;
-      if(vA.w>240.) totalEmissiveRadiance+=vColor.rgb*(.04+uNight*2.2); }`
+      } if(vA.w>240.) totalEmissiveRadiance+=vColor.rgb*(.04+uNight*2.2);`
   });
 }
 

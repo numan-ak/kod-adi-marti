@@ -73,7 +73,7 @@ export function patch(mat, o = {}) {
     s.fragmentShader = s.fragmentShader
       .replace('#include <common>', `#include <common>\nvarying vec3 vWP;\n${SKY_GLSL}\n${o.fPars || ''}`)
       .replace('#include <color_fragment>', `#include <color_fragment>\n${o.color || ''}`)
-      .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>\n${o.rough || ''}\n{
+      .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>\n${o.rough || ''}\nif(uWet>0.){
 #ifdef FLAT_SHADED
 vec3 nw=normalize(cross(dFdx(vViewPosition),dFdy(vViewPosition)));
 #else
