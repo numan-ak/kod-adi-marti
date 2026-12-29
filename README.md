@@ -2,9 +2,11 @@
 
 İstanbul'da geçen, tarayıcıda çalışan 3B ajan oyunu. Teşkilatı satan usta ajan Jonathan'a karşı tek başına bir martı. Üç bölüm, on görev, altı boss, oynanabilen beş anı, sekiz saklı mektup, Nuri'nin yükseltme tezgâhı, açılışta seçilen üç zorluk seviyesi (Hikâye'de tam nişan yardımı, Normal ve Zor'da silah menzili), görev başına üç simitlik ustalık puanı, oyun bitince açılan boss yarışı ve silahsız bir son uçuş.
 
-**[▶ Tarayıcıda oyna](https://numanak.com/kod-adi-marti/)**
+**[▶ Tarayıcıda oyna](https://numanak.com/kod-adi-marti/)** · [Tanıtım videosu](https://numanak.com/assets/marti-demo.mp4) · [English](https://numanak.com/kod-adi-marti/en/)
 
-[![Oyundan bir kare, tıklayınca tanıtım videosu](og.jpg)](tanitim.mp4)
+[![Kod Adı Martı: güneş gözlüklü bir martı, iskelede bir babanın üstünde](og.jpg)](https://numanak.com/kod-adi-marti/)
+
+> A 3D spy game set in Istanbul that runs in the browser. You are a gull, the Agency's last agent, hunting the master spy who sold it. Three chapters, ten missions, six bosses. Turkish voices, English subtitles.
 
 ## Çalıştırma
 
@@ -48,4 +50,14 @@ Duraklatma menüsünde fotoğraf modu var: kamerayı çevir, kareyi kaydet. Oyun
 * Ses efektleri CC0: [Kenney](https://kenney.nl), [OpenGameArt](https://opengameart.org) katkıcıları, `game-sound-effects` paketi üzerinden.
 * Konuşmalar [elevenlabs.io](https://elevenlabs.io) ile üretildi (bir bölümü ücretsiz planla, ticari kullanım dışı). İki dilde de ses Türkçedir. `ses/konusma` MIT lisansına dâhil değildir.
 * Müzik bu oyun için yazıldı, FluidR3 GM (MIT) çalgılarıyla seslendirildi.
-* Dükkân adları uydurmadır. Kod MIT lisanslıdır.
+* Dükkân adları uydurmadır.
+
+Her varlığın kaynağı ve lisansı: [ASSETS.md](ASSETS.md).
+
+## Yazar
+
+**Numan AK** · [numanak.com](https://numanak.com) · [GitHub](https://github.com/numan-ak) · [LinkedIn](https://www.linkedin.com/in/numan-ak) · [hello@numanak.com](mailto:hello@numanak.com)
+
+## Lisans
+
+Kod [MIT](LICENSE). `ses/konusma` içindeki konuşmalar MIT lisansına dâhil değildir; ayrıntı [ASSETS.md](ASSETS.md).
