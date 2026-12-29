@@ -16,7 +16,7 @@ const html = fs.readFileSync('src/index.html', 'utf8').replace('<!--ONCE-->', ()
 // en/index.html: aynı oyun, İngilizce başlık ve paylaşım görseliyle. Dosyaları bir üst klasörden alır
 if (!tek) {
   let e = html; const D = (a, b) => { if (!e.includes(a)) throw Error('en: ' + a); e = e.replaceAll(a, () => b); }, K = 'https://numanak.com/kod-adi-marti/';
-  D('<html lang="tr">', '<html lang="en">'); D('<title>Kod Adı Martı · Sesler: elevenlabs.io</title>', '<title>Code Name Gull · Voices: elevenlabs.io</title>\n<script>window.EN=1</script>');
+  D('<html lang="tr">', '<html lang="en">'); D("<title>Kod Adı Martı · İstanbul'da geçen 3B ajan oyunu | Numan AK</title>", '<title>Code Name Gull · a 3D spy game set in Istanbul | Numan AK</title>\n<script>window.EN=1</script>');
   D("Kod Adı Martı: İstanbul'da geçen, tarayıcıda çalışan 3B ajan oyunu.", 'Code Name Gull: a 3D spy game set in Istanbul that runs in your browser.');
   D(`rel="canonical" href="${K}"`, `rel="canonical" href="${K}en/"`); D(`og:url" content="${K}"`, `og:url" content="${K}en/"><meta property="og:locale" content="en_US"><meta property="og:image:alt" content="A seagull in sunglasses on a mooring bollard in Istanbul. Title: Code Name Gull.`+'"');
   D("Kod Adı Martı · İstanbul'da geçen 3B ajan oyunu", 'Code Name Gull · a 3D spy game set in Istanbul'); D("Teşkilatın son ajanı bir martı. Uç, siper al, Jonathan'ı bul. Tarayıcıda oynanır, kurulum yok.", "The Agency's last agent is a gull. Fly, take cover, find Jonathan. Turkish voices, English subtitles. Plays in the browser.");
