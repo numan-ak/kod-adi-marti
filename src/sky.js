@@ -25,7 +25,7 @@ export class Sky {
           float s=dot(d,uSun);
           if(d.y>.0){
             // yıldızlar ve ay
-            vec3 sd=d*190.; vec3 sc=floor(sd); float st=hs(sc); if(st>.9965){ float b=smoothstep(.5,.0,length(fract(sd)-.5)); c+=b*uNight*uNight*(.25+.75*fract(st*991.))*vec3(.85,.92,1.1)*smoothstep(.02,.25,d.y); }
+            vec3 sd=d*190.; vec3 sc=floor(sd); float st=hs(sc); if(st>.9965){ float b=smoothstep(.5,.0,length(fract(sd)-.5)); c+=b*(1.-smoothstep(.85,1.1,uCloud))*uNight*uNight*(.25+.75*fract(st*991.))*vec3(.85,.92,1.1)*smoothstep(.02,.25,d.y); }
             vec3 md=normalize(vec3(-uSun.x*.9+.15,max(.42,-uSun.y),-uSun.z+.35)); float mm=dot(d,md); c+=uNight*(smoothstep(.99965,.99975,mm)*vec3(1.5,1.45,1.3)*(.75+.25*texture2D(uN,d.xz*9.).r)+pow(max(mm,0.),350.)*vec3(.10,.12,.17));
             // bulutlar
             vec2 p=d.xz/(d.y+.09)*1.3; float k=cl(p); if(k>.001){ vec2 ld=normalize(uSun.xz+1e-4)*.16; float k2=cl(p+ld),k3=cl(p+ld*2.4); float sh=exp(-(k2*1.1+k3*.9));

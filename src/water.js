@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { U, SKY_GLSL, rng, clamp } from './util.js';
 import { sdfG, NX, NZ, X0, Z0, CELL } from './geo.js';
 const WAVES = [[.86, .5, 23, .13], [.98, -.17, 14, .085], [.5, .86, 8.5, .05], [.73, -.68, 5.3, .03]]; // yön, boy, genlik
-export function waveY(x, z, t) { let y = 0; for (const [a, b, l, A] of WAVES) { const k = 6.2832 / l; y += A * Math.sin(k * (a * x + b * z) - Math.sqrt(9.8 * k) * t); } return y; }
+export function waveY(x, z, t) { let y = 0; for (const [a, b, l, A] of WAVES) { const k = 6.2832 / l; y += A * Math.sin(k * (a * x + b * z) - Math.sqrt(9.8 * k) * t); } return y * U.uDal.value; }
 function normalTex(n) {
   const r = rng(5), h = new Float32Array(n * n), T = 6.2832 / n, w = [];
   for (let i = 0; i < 70; i++) { const m = 2 + r() * r() * 26, a = r() * 6.283 * .5 - .8 + (r() < .25 ? 3.14 : 0); const kx = Math.round(Math.cos(a) * m), ky = Math.round(Math.sin(a) * m); if (kx || ky) w.push([kx, ky, r() * 6.283, 1 / Math.pow(Math.hypot(kx, ky), 1.25)]); }
@@ -27,11 +27,11 @@ export class Water {
     this.mat = new THREE.ShaderMaterial({
       uniforms: { ...U, uNm: { value: normalTex(q.low ? 256 : 512) }, uN: { value: noise }, uSd: { value: st }, uR: { value: this.rt?.texture || null }, uRM: { value: new THREE.Matrix4() }, uShadowDim: { value: 1 } },
       defines: q.mirror ? { MIRROR: 1 } : {},
-      vertexShader: `uniform float uTime; uniform vec3 uCam; varying vec3 vWP; varying float vH;
+      vertexShader: `uniform float uTime,uDal; uniform vec3 uCam; varying vec3 vWP; varying float vH;
  ${'#ifdef MIRROR\nuniform mat4 uRM; varying vec4 vR;\n#endif'}
         void main(){ vec3 p=(modelMatrix*vec4(position,1.)).xyz; float d=length(p.xz-uCam.xz); float f=smoothstep(170.,20.,d); float y=0.; vec2 o=vec2(0.);
         ${WAVES.map(([a, b, l, A]) => { const k = 6.2832 / l; return `{ float ph=${k.toFixed(5)}*dot(vec2(${a.toFixed(3)},${b.toFixed(3)}),p.xz)-${Math.sqrt(9.8 * k).toFixed(4)}*uTime; y+=${A.toFixed(3)}*sin(ph); o+=vec2(${a.toFixed(3)},${b.toFixed(3)})*${(A * .8).toFixed(3)}*cos(ph);}`; }).join('\n')}
-        vH=y*f; p.y+=y*f; p.xz+=o*f; vWP=p;
+        y*=uDal; o*=uDal; vH=y*f; p.y+=y*f; p.xz+=o*f; vWP=p;
         #ifdef MIRROR
         vR=uRM*vec4(p.x,0.,p.z,1.);
         #endif

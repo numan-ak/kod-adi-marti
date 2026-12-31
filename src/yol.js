@@ -7,7 +7,7 @@ import { clamp, lerp } from './util.js';
 const S = (w, tr, en, id) => [w, tr, en, id];
 const N = 40;
 const REP = {
-  1: [[.03, S('sen', 'Bu köprüyü eskiden kırk kuş geçerdik.', 'Forty of us used to cross this bridge.', 'ek_39')], [.22, S('sen', 'Kimse giderken veda etmedi.', 'Nobody ever said goodbye.', 'ek_40')], [.36, S('sen', 'Sabah uyanırdık, bir yer daha boş.', 'We would wake up and one more place was empty.', 'ek_41')], [.56, S('sen', 'Ben hiç saymadım.', 'I never counted.', 'ek_42')], [.68, S('sen', 'Meğer biri her gece sayıyormuş.', 'It turns out someone did, every night.', 'ek_43')]],
+  1: [[.03, S('sen', 'Bu köprüyü eskiden kırk kuş geçerdik.', 'Forty of us used to cross this bridge.', 'ek_39')], [.17, S('sen', 'Kimse giderken veda etmedi.', 'Nobody ever said goodbye.', 'ek_40')], [.32, S('sen', 'Ben hiç saymadım.', 'I never counted.', 'ek_42')], [.46, S('sen', 'Meğer biri her gece sayıyormuş.', 'It turns out someone did, every night.', 'ek_43')]],
   2: [[.03, S('sen', 'Şehrin bütün martıları aynı yöne uçuyor.', 'Every gull in the city is flying the same way.', 'ek_44')], [.14, S('sen', 'Kimse kavga etmiyor. Martılar böyle uçmaz.', 'Nobody is squabbling. Gulls do not fly like this.', 'ek_45')], [.25, S('nuri', "Çağrı'yı deniyorlar. Şafakta bütün şehir duyacak. Beni dinle, onu değil.", 'They are testing the Call. At dawn the whole city will hear it. Listen to me, not to that.', 'ek_46')]]
 };
 export class Yol {
@@ -28,7 +28,7 @@ export class Yol {
     if (P.state === 'swim') { P.launch(); P.sv.y = 6; } if (P.pos.y < 5 && l > 50) P.sv.y += 14 * dt;
     // rüzgâr arkadan: hedefe dönükken yol kısalır
     to.normalize(); const on = Math.max(0, f.dot(to)); if (P.state === 'fly' && l > 40 && P.sv.length() > 7) P.pos.addScaledVector(to, on * (this.n === 2 ? 13 : 0) * clamp((l - 40) / 60) * dt);
-    if ((this.wt -= dt) < 0) { this.wt = .5; const a = this.a, b = this.b, k = clamp((p - .12) / .7), q = {}; for (const m of ['day', 'fog', 'cloud']) q[m] = lerp(a[m], b[m], k); q.rain = lerp(a.rain, b.rain, clamp((p - .3) / .5)); if (q.rain < .04) q.rain = 0; q.wet = q.rain; q.storm = b.storm && p > .55 ? 1 : 0; A.weather(q, 0, 1); }
+    if ((this.wt -= dt) < 0) { this.wt = .5; const a = this.a, b = this.b, k = clamp((p - .12) / .7), q = {}; for (const m of ['fog', 'cloud']) q[m] = lerp(a[m], b[m], k); q.day = lerp(a.day, b.day + (b.day < a.day ? 1 : 0), k) % 1; /* gece şafağa doğru ilerler, geri dönmez */ q.rain = lerp(a.rain, b.rain, clamp((p - .3) / .5)); if (q.rain < .04) q.rain = 0; q.wet = q.rain; q.storm = b.storm && p > .55 ? 1 : 0; A.weather(q, 0, 1); }
     if (p > .5 && !this.m1) { this.m1 = 1; A.mey.hide(this.n); }
     const R = REP[this.n]; if (this.i < R.length && p >= R[this.i][0] && !A.q_.length && !A.line) this.de(R[this.i++][1]);
     this.n === 1 ? this.eksil(dt, p) : this.cagri(dt, t, p); this.ciz(dt, t, f);

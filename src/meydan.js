@@ -107,14 +107,15 @@ export class Meydan {
       lod.forEach((m, l) => { m.count = n[l]; m.visible = n[l] > 0; const g = m.geometry.attributes; m.instanceMatrix.needsUpdate = g.iA.needsUpdate = g.iT.needsUpdate = g.iB.needsUpdate = true; }); }
   }
   // Silah sesi: yakındaki siviller kaçışır, sonra yerine döner
-  panic(x, z) { const [u, w] = toL(x, z); for (const f of this.F) { if (f.br && Math.hypot(f.x - x, f.zz - z) < 38) { const b = this.X.b; f.kos = 5 + Math.random() * 5; f.br.d = Math.sign(f.br.z - ((x - b.cx) * b.s + (z - b.cz) * b.c)) || 1; continue; } if (f.fix || f.boat || f.x > 1e5) continue; if (Math.hypot(f.u - u, f.w - w) < 30) { if (f.still && !f.bk) { f.bk = f.vendor ? [f.hu, f.hw, f.y0 ??= f.yaw, 0, 1, f.y] : [f.u, f.w, f.yaw, f.sit, f.still, f.y]; f.chase = 0; f.home = 0; f.sit = 0; f.still = 0; f.y = undefined; } f.irk_ = 0; f.hzl = 2.9 + Math.random() * 1.3; f.pan = 7 + Math.random() * 5; f.pu = u + Math.random() * 6 - 3; f.pw = w + Math.random() * 6 - 3; } } }
+  panic(x, z) { const [u, w] = toL(x, z); for (const f of this.F) { if (f.br && Math.hypot(f.x - x, f.zz - z) < 38) { const b = this.X.b; f.kos = 5 + Math.random() * 5; f.br.d = Math.sign(f.br.z - ((x - b.cx) * b.s + (z - b.cz) * b.c)) || 1; continue; } if (f.fix || f.boat || f.x > 1e5 || f === this.ven[0]) continue; if (Math.hypot(f.u - u, f.w - w) < 30) { if (f.still && !f.bk) { f.bk = f.vendor ? [f.hu, f.hw, f.y0 ??= f.yaw, 0, 1, f.y] : [f.u, f.w, f.yaw, f.sit, f.still, f.y]; f.chase = 0; f.home = 0; f.sit = 0; f.still = 0; f.y = undefined; } f.irk_ = 0; f.hzl = 2.9 + Math.random() * 1.3; f.pan = 7 + Math.random() * 5; f.pu = u + Math.random() * 6 - 3; f.pw = w + Math.random() * 6 - 3; } } }
   // Simit kapıldı: çevredekiler durup bakar, kimi telefonunu çıkarır
   tanik(u, w) { const r = this.r; for (const f of this.F) { if (f.fix || f.boat || f.vendor || f.pan > 0 || f.bk) continue; const d = Math.hypot(f.u - u, f.w - w); if (d > 11 || r() < d / 22) continue; if (f.still) { f.bk_ = 1; f.bt = 2.5 + r() * 2; } else { f.pause = 2.5 + r() * 4; f.photo = r() < .55; f.dik_ = 1; f.saw = 1; } } }
   hide(ch) { for (const f of this.F) f.hid = ch > 0 && f.fix && !f.br && f.act !== 'fish' ? 1 : 0; }
   // E ile çalınabilecek en yakın tezgâh
   stealable(P) { const [u, v] = toL(P.x, P.z); if (P.y > 5) return -1; let b = -1, bd = 1.75; props.stalls.forEach((s, i) => { const d = Math.hypot(u - s[0], v - s[1]); if (d < bd && !(this.cool?.[i] > this.t)) { bd = d; b = i; } }); return b; }
   tur(i) { return props.stalls[i][3]; }
-  steal(i) { (this.cool ||= {})[i] = this.t + 18; const f = this.ven[i]; f.y0 ??= f.yaw; f.chase = 8; this.tanik(f.u, f.w); return props.stalls[i][3]; }
+  yakin(P) { const [u, w] = toL(P.x, P.z), f = this.ven[0]; return !!f && f.x < 1e5 && P.y < 9 && Math.hypot(f.u - u, f.w - w) < 7; }
+  steal(i) { (this.cool ||= {})[i] = this.t + 18; const f = this.ven[i]; f.y0 ??= f.yaw; if (i) f.chase = 8; /* Nuri kendi ikram ettiğinin peşine düşmez */ this.tanik(f.u, f.w); return props.stalls[i][3]; }
   // ---- Güvercinler ----
   birds(scene) {
     const r = rng(77), low = this.low, n = low ? 40 : 110; this.pg = []; const C = [[-72, 68], [-4, 14], [50, 12], [84, 27]]; for (let i = 0; i < n; i++) { const c = i % 10 < 5 ? 0 : 1 + (i % 3); const a = r() * 6.28, d = Math.sqrt(r()) * 5.5; this.pg.push({ c, u: C[c][0] + Math.cos(a) * d, w: C[c][1] + Math.sin(a) * d, h: 0, yaw: r() * 6.28, st: 0, t: r() * 4, ph: r() * 6, s: 1.02 + r() * .2 }); } this.pc = C;

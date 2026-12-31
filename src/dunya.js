@@ -37,10 +37,10 @@ function kinds() {
 }
 // Bölüm alanları: merkez, yarıçap, güvenli ev
 export const ZONES = [
-  { c: toW(24, 22), r: 118, top: 95 }, { c: [40, -330], r: 92, top: 130 }, { c: [1650, -66], r: 175, top: 110 }
+  { c: toW(24, 22), r: 118, top: 95 }, { c: [24, -362], r: 92, top: 150 }, { c: [1650, -66], r: 175, top: 110 }
 ];
 export const P1 = (u, v, h = 0) => { const [x, z] = toW(u, v); return { x, z, b: 2.2, h }; }, P2 = (x, z, h = 0) => ({ x: 21 + x, z: -363 + z * .66, b: 37, h, gal: 1 }), P3 = (x, z, h = 0) => ({ x: 1583 + x, z: -68 + z, b: 2.4, h });
-export const HOMES = [{ ...P1(40, 69), b: 24, roof: 1 }, { x: 40, z: -327, b: 56, roof: 1 }, { x: 1786, z: -52, b: 4 }];
+export const HOMES = [{ ...P1(40, 69), b: 24, roof: 1 }, { x: 40, z: -327, b: 56, roof: 1 }, { x: 1788.6, z: -56.6, b: 4 }];
 
 // Parçalanan sandık: köşeleri yerin altına çekilir, çarpışma da onunla gider. onar() hepsini geri getirir
 const kirik = [];
@@ -54,7 +54,7 @@ export class Yer { // zemin yüksekliği ölçümü ve siperlerin kurulması
     const busy = [...props.seats.map(s => [...toW(s[0], s[1]), 1.9]), ...props.stalls.map(s => [...toW(s[0], s[1]), 3]), ...props.trees.map(t => [...toW(t[0], t[1]), 2.8]), ...props.lamps.map(l => [...toW(l[0], l[2]), 1.4])];
     const put = (ch, p, k, rot) => { const q = K[k], y = this.y(p), g = q.g.clone(); g.applyMatrix4(new THREE.Matrix4().makeRotationY(rot).setPosition(p.x, y - .02, p.z)); L[ch].push(g); covers.push({ x: p.x, y: y - .1, z: p.z, w: q.w, h: q.h + .1, d: q.d, rot, ch, k, i: L[ch].length - 1, vn: g.attributes.position.count, ev: ev_ }); }; let ev_ = 0;
     // Eminönü: meydana serpilmiş sandık ve bariyerler
-    for (let i = 0, n = 0; i < 900 && n < 30; i++) { const u = -48 + r() * 150, v = 9 + r() * 20, [x, z] = toW(u, v); if (busy.some(b => Math.hypot(b[0] - x, b[1] - z) < b[2]) || near(covers.map(c => [c.x, c.z]), x, z, 4.6)) continue; put(0, P1(u, v), names[n % 5], r() * 3.14); n++; }
+    for (let i = 0, n = 0; i < 900 && n < 30; i++) { const u = -48 + r() * 150, v = 9 + r() * 20, [x, z] = toW(u, v); if (busy.some(b => Math.hypot(b[0] - x, b[1] - z) < b[2]) || near(covers.map(c => [c.x, c.z]), x, z, 4.6)) continue; { const q = r() * 3.14; if (Math.hypot(u - 100, v - 20) > 4.6) put(0, P1(u, v), names[n % 5], q); } n++; }
     // Galata: kulenin eteğinde halka düzeninde
     for (let i = 0; i < 20; i++) { const a = i * 2.4, R = 5 + Math.sqrt(i / 20) * 16.5, x = 1 + Math.cos(a) * R, z = 6 + Math.sin(a) * R * .8; if (Math.hypot(x, z * .66 + 15.5) < 12 || z > 20) continue; put(1, P2(x, z), names[(i * 2 + 1) % 5], a * 1.7); }
     // Kız Kulesi: ada çevresinde

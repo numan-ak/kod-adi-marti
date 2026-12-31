@@ -107,7 +107,7 @@ export function buildLandmarks(scene, mat, hi, lamps, dyn) {
     pl().lathe(8, 15.6, 0, [[3.5, 0], [3.4, 6]], 8); b.style('mosque', 0xfaf4e6, 5, 220).lathe(8, 17, 0, [[3.45, 0], [3.42, 4.4]], 8, { uScale: 4, vScale: 1 / 4.4 }); pl().lathe(8, 21.4, 0, [[3.4, 0], [4.4, .6], [4.4, 1], [2.6, 1.02]], 8);
     b.style('mosque', 0xfaf4e6, 5, 240).lathe(8, 22.4, 0, [[2.5, 0], [2.5, 3.2]], 8, { uScale: 4, vScale: 1 / 3.2 }); b.style('lead', 0xaeb0ae, 4, 110).lathe(8, 25.5, 0, [[3, 0], [2.7, .9], [1.7, 1.9], [.7, 3], [.3, 4.6], [.12, 6]], 12); b.style('plain', 0xd8d8d4, 4, 90).rod([8, 31, 0], [8, 39, 0], .07);
     b.style('plank', 0xb79c7c, 4).box(0, .9, 23, 5, .5, 9); lamps.push(...[[-12, 12], [10, 14], [-14, -11], [13, -12], [0, 24]].flatMap(([a, c]) => { const p = wp(b, a, c); b.style('plain', 0x24282c).rod([a, 1.6, c], [a, 5, c], .07); return [p[0], 5.2, p[1]]; }));
-    solidDome(x, z, 21, 1.7, 0); sR(b, -4, 0, 22.4, 11.2, 9.6); sR(b, 8, 0, 9, 9, 16.4); sD(b, 8, 0, 3.6, 22); sD(b, 8, 0, 2, 30); perch(b, 'kizkulesi', 8, 31.4, 0); add(b, 'kizkulesi'); dyn.flags.push([wp(b, 8, 0)[0], 37.4, wp(b, 8, 0)[1], 2.6]);
+    solidDome(x, z, 21, 1.7, 0); sR(b, -4, 0, 22.4, 11.2, 9.6); sR(b, 8, 0, 9, 9, 16.4); sD(b, 8, 0, 3.6, 22); sD(b, 8, 0, 2, 30); perch(b, 'kizkulesi', 8, 31.4, 0); add(b, 'kizkulesi'); dyn.flags.push([wp(b, 8, 0)[0], 34.4, wp(b, 8, 0)[1], 1.7]);
   }
   { // ---- Topkapı Sarayı ----
     const [x, z] = ll(28.9838, 41.0118), b = B(x, z, .25), r = rng(4);

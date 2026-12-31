@@ -35,7 +35,7 @@ export const U = {
   uTime: { value: 0 }, uNight: { value: 0 }, uLit: { value: 0 },
   uSun: { value: new THREE.Vector3(0, 1, 0) }, uZen: { value: new THREE.Color() }, uHor: { value: new THREE.Color() },
   uGlow: { value: new THREE.Color() }, uFogD: { value: .00032 }, uWet: { value: 0 }, uCam: { value: new THREE.Vector3() },
-  uSunCol: { value: new THREE.Color() }, uAmb: { value: new THREE.Color() }
+  uSunCol: { value: new THREE.Color() }, uAmb: { value: new THREE.Color() }, uDal: { value: 1 }
 };
 
 export const SKY_GLSL = /* glsl */`

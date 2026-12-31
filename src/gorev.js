@@ -4,6 +4,7 @@ import { V3, P1, P2, P3 } from './dunya.js';
 import { perches } from './landmarks.js';
 import { Karga, Marti } from './dusman.js';
 import { surface, sdf } from './geo.js';
+import { toL } from './meydanyer.js';
 import { clamp, damp, lerp, U } from './util.js';
 const rnd = (a, b) => a + Math.random() * (b - a), yatay = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 const sutun = (A, p, r) => { A.beam.position.copy(p); A.beam.scale.set(r, 1, r); A.beam.visible = true; };
@@ -51,18 +52,20 @@ class Tasi {
 
 // Nuri kilidi açarken çantayı kargalardan koru
 class Koru {
-  constructor(A, st) { this.A = A; this.T = st.t; this.k = 0; this.gt = 0; this.w = 0; this.L = st.dalga; this.p = A.at(st.p); this.m = canta(A); this.m.position.copy(this.p); this.c = this.p.clone(); this.don = 0; this.sy = '0%'; A.scene.add(this.m); }
+  constructor(A, st) { this.A = A; this.T = st.t; this.k = 0; this.gt = 0; this.w = 0; this.L = st.dalga; this.p = A.at(st.p); this.m = canta(A); this.m.position.copy(this.p); this.c = this.p.clone(); this.don = 0; this.sy = '0%'; A.scene.add(this.m); { const f = this.nu = A.mey.ven[0], k = V3(); if (f) { this.n0 = [f.u, f.w, f.yaw]; const [u, w] = toL(this.p.x, this.p.z), l = Math.hypot(f.u - u, f.w - w) || 1; this.nk = [u + (f.u - u) / l * .85, w + (f.w - w) / l * .85, Math.atan2(u - f.u, w - f.w)]; this.nt = 0; } } }
   hirsiz() { const A = this.A, a = rnd(0, 6.28), e = A.spawn(['karga', { x: this.p.x + Math.cos(a) * 26, z: this.p.z + Math.sin(a) * 26, b: 0, h: this.p.y + 11, sea: 1 }]), S = this; e.hp = e.max = 24; e.aware = 1; let tut = 0; const eski = e.update.bind(e), ol = e.die.bind(e); A.audio.caw(e.pos, 1.1);
     e.die = d => { if (S.al === e) S.birak(); ol(d); };
     e.update = (dt, t) => { if (!e.alive || e.stun > 0 || S.bitti) { if (S.al === e) S.birak(); eski(dt, t); return; } e.t += dt; e.flash -= dt; const bos = !S.al && !(S.don > 0); let tg, sp; if (S.al === e) { tut += dt; tg = S.p.clone().add(V3(Math.cos(a) * 70, 16, Math.sin(a) * 70)); sp = 5.6; if (e.pos.distanceTo(S.p) > 34) { S.birak(); S.k = Math.max(0, S.k - .12); A.ui.toast('ccal', '', 'red'); e.gone = 1; e.alive = false; return; } } else if (bos) { tg = S.c.clone().add(V3(0, .35, 0)); sp = 11; if (e.pos.distanceTo(tg) < .9) { S.al = e; A.audio.caw(e.pos, 1.3); A.audio.cloth(.6); A.once('ckap', 5, () => A.ui.toast('ckap', '', 'red')); } } else { tg = S.p.clone().add(V3(Math.cos(e.t * .9 + a) * 10, 6, Math.sin(e.t * .9 + a) * 10)); sp = 9; } e.vel.lerp(tg.sub(e.pos).setLength(sp), 1 - Math.exp(-2.6 * dt)); e.pos.addScaledVector(e.vel, dt); e.pos.y = Math.max(e.pos.y, surface(e.pos.x, e.pos.z) + .3); e.c.copy(e.pos); }; }
   birak() { this.al = null; this.don = 1; this.d0 = this.c.clone(); this.A.audio.cloth(.5); }
   up(dt) {
-    const A = this.A; if (this.bitti) return; if (!A.dead) this.gt += dt; while (this.w < this.L.length && this.gt > this.L[this.w][0]) { const [, k, p, o] = this.L[this.w++]; if (k === 'hirsiz') this.hirsiz(); else { const e = A.spawn([k, p, o]); e.aware = 1; A.inis(e); } }
+    const A = this.A; if (this.bitti) return; this.nt = Math.min(1, this.nt + dt / 1.4); this.nuri(this.nt * this.nt * (3 - 2 * this.nt)); if (!A.dead) this.gt += dt; while (this.w < this.L.length && this.gt > this.L[this.w][0]) { const [, k, p, o] = this.L[this.w++]; if (k === 'hirsiz') this.hirsiz(); else { const e = A.spawn([k, p, o]); e.aware = 1; A.inis(e); } }
     if (this.al) { this.c.copy(this.al.pos).y -= .42; this.m.rotation.z = Math.sin(A.t * 9) * .2; } else if (this.don > 0) { this.don -= dt * 1.5; const u = 1 - clamp(this.don); this.c.copy(this.d0).lerp(this.p, u).y += Math.sin(u * Math.PI) * 1.6; } else { this.c.copy(this.p); this.m.rotation.set(0, 0, 0); if (!A.dead) this.k += dt / this.T; if ((this.tk = (this.tk || 0) - dt) < 0) { this.tk = .55; A.audio.play('tik', .35, { d: this.p }); } }
     this.m.position.copy(this.c); sutun(A, this.al ? this.c : this.p, .9); const y = Math.min(100, this.k * 100 | 0) + '%'; if (y !== this.sy) { this.sy = y; A.ui.goal(A); } if (this.k >= 1) { this.bitti = 1; for (const e of A.en) if (e.alive && !e.obj && !e.boss) { if (e instanceof Karga) { e.home.copy(this.p).add(V3(90, 40, 0)); e.gone = 1; } else if (e instanceof Marti) e.hp = Math.min(e.hp, e.max * .3); } }
   }
+  // Nuri çantanın başına çömelir gibi yanaşır, iş bitince tezgâhına döner
+  nuri(k) { const f = this.nu; if (!f) return; f.u = lerp(this.n0[0], this.nk[0], k); f.w = lerp(this.n0[1], this.nk[1], k); f.yaw = k > 0 ? this.nk[2] : this.n0[2]; f.y = undefined; }
   hedef() { return this.al ? this.al.c : this.p; }
-  sil() { this.A.scene.remove(this.m); this.A.beam.visible = false; }
+  sil() { this.nuri(0); this.A.scene.remove(this.m); this.A.beam.visible = false; }
 }
 // Kule radarı döner: ışın geçerken vapur seninle kule arasında olmalı
 export const RZ = V3(.74, 0, -.67);
@@ -78,7 +81,7 @@ class Siper {
 }
 // Lodos: hamleler önce sesiyle ve su izleriyle haber verir, sonra savurur. Kıyıda dalga adayı süpürür
 export function lodosUp(A, dt, t) {
-  const st = A.st, L = A.lod ||= { n: 3, f: 0, d: 6, s: null }, P = A.pl; if (!st || !['siper', 'yok', 'oldur'].includes(st.k) || A.dead) { L.f = 0; return; }
+  const st = A.st, L = A.lod ||= { n: 3, f: 0, d: 6, s: null }, P = A.pl; if (st?.k === 'yok' && A.ch === 2) { const k = A.left() / 3, q = perches.find(p => p.id === 'kizkulesi'), o = V3(q.x, q.y + 1, q.z); L.ra = (L.ra || 0) + dt * (.5 + .7 * k); const u = o.clone().addScaledVector(V3(Math.sin(L.ra), -.13, Math.cos(L.ra)), 190), f = k * (.8 + .2 * Math.sin(t * 31)); A.fx.tracer(o, u, [1.2 * f, .13 * f, .08 * f], .5, .03); } /* batan her şamandırada ışın zayıflar */ if (!st || !['siper', 'yok', 'oldur'].includes(st.k) || A.dead) { L.f = 0; return; }
   if ((L.n -= dt) < 1.1 && !L.h) { L.h = 1; A.audio.whoosh(.8, .45); }
   if (L.h) { const g = L.n < 0 ? 1 : .35, C = P.pos; for (let i = 0; i < 2; i++) if (Math.random() < g) { const o = C.clone().add(V3(rnd(-13, 13), rnd(-3, 4), rnd(-13, 13))).addScaledVector(RZ, -6); if (o.y > .2) A.fx.tracer(o, o.clone().addScaledVector(RZ, rnd(2, 6)), [.34, .38, .44], .018, .09); } }
   if (L.n < 0) { const k = A.yg?.ic ? .35 : 1; if (P.state === 'fly') (P.push ||= V3()).lerp(V3().copy(RZ).multiplyScalar(12 * k), 1 - Math.exp(-7 * dt)); for (const e of A.en) if (e.alive && !e.obj && !e.boss && !e.gl && (e.air || !(e instanceof Marti)) && !e.vp) e.pos.addScaledVector(RZ, 3 * dt); if (!L.v) { L.v = 1; A.audio.whoosh(1, .32); P.shake = Math.max(P.shake, .25); } if (L.n < -1.3) Object.assign(L, { n: rnd(4, 6), h: 0, v: 0 }); }
@@ -97,7 +100,7 @@ class Kap {
     const eski = e.update.bind(e), ol = e.die.bind(e); e.die = d => { S.dus(); ol(d); };
     e.update = (dt, t) => { if (!e.alive) { eski(dt, t); return; } e.t += dt; e.flash -= dt; const Q = A.pl.pos, d = e.pos.distanceTo(Q); let tg, sp; if (!S.s) { tg = Q.clone().add(V3(0, .45, 0)); sp = 15 + A.pl.vel.length(); if (d < 1 || e.t > 4) S.kap(); } else { let w = S.L[S.i % S.L.length]; if (Math.hypot(w.x - e.pos.x, w.z - e.pos.z) < 5) w = S.L[++S.i % S.L.length]; const z = Math.sin(e.t * 2.8) * 2.6; tg = V3(w.x + Math.cos(e.t * 2.1) * z, w.y + Math.sin(e.t * 1.9) * 1.3, w.z + z); S.tt += dt; sp = e.stun > 0 ? 5 : d > 32 ? 8 : d < 8 ? 17.5 : 15; if (S.tt > 26) sp *= .72; e.stun -= dt; } e.vel.lerp(tg.sub(e.pos).setLength(sp), 1 - Math.exp(-(S.s ? 2.6 : 9) * dt)); e.pos.addScaledVector(e.vel, dt); e.pos.y = Math.max(e.pos.y, surface(e.pos.x, e.pos.z) + .5); e.c.copy(e.pos); if (S.s === 1 && S.tt > 1.2 && d < 1.25) { A.give(e, 999, A.pl.fwd(), 'gaga'); A.audio.thud(.6); } };
   }
-  kap() { const A = this.A; this.s = 1; A.gozl.visible = false; this.m.visible = true; A.yavas(.25, .7); A.audio.play('kumas', .9, { r: 1.3 }); A.audio.caw(this.e.pos, 1.5); A.audio.pain(); A.fx.feathers(A.pc, 7); A.pl.shake = .4; A.ui.toast('gzl', '', 'red'); for (const [x, y, z] of [[9, 7, 4], [-8, 8, 6], [5, 9, -9]]) { const k = A.spawn(['karga', { x: this.e.pos.x + x, z: this.e.pos.z + z, b: 0, h: this.e.pos.y + y, sea: 1 }]); k.aware = 1; } }
+  kap() { const A = this.A; this.s = 1; A.st.o = A.st.o2 || A.st.o; A.ui.goal(A); A.gozl.visible = false; this.m.visible = true; A.yavas(.25, .7); A.audio.play('kumas', .9, { r: 1.3 }); A.audio.caw(this.e.pos, 1.5); A.audio.pain(); A.fx.feathers(A.pc, 7); A.pl.shake = .4; A.ui.toast('gzl', '', 'red'); for (const [x, y, z] of [[9, 7, 4], [-8, 8, 6], [5, 9, -9]]) { const k = A.spawn(['karga', { x: this.e.pos.x + x, z: this.e.pos.z + z, b: 0, h: this.e.pos.y + y, sea: 1 }]); k.aware = 1; } }
   dus() { if (this.s > 1) return; this.s = 2; this.p = this.e.pos.clone(); this.v.copy(this.e.vel).multiplyScalar(.35).setY(5.5); this.A.gozl.visible = false; this.m.visible = true; this.A.yavas(.35, .8); }
   up(dt) {
     const A = this.A, m = this.m, P = A.pl.pos; if (this.bitti || !this.s) return; if (this.s === 1) { m.position.copy(this.e.pos).addScaledVector(this.e.vel, .012).y -= .10; m.rotation.set(Math.sin(A.t * 11) * .3, Math.atan2(this.e.vel.x, this.e.vel.z), Math.sin(A.t * 8) * .5); m.scale.setScalar(2.8); return; }
@@ -105,7 +108,7 @@ class Kap {
     if (!A.dead && P.distanceTo(this.p) < 2) { this.bitti = 1; A.gozl.visible = true; m.visible = false; A.audio.ding(3); if (this.yer) A.ui.toast('gzla'); else { A.yavas(.3, .5); A.s.jet += 10; A.ui.toast('gzlh', '+10', 'big'); } }
   }
   hedef() { return this.s > 1 ? this.p : this.e.c; }
-  sil() { this.A.gozl.visible = true; this.A.scene.remove(this.m); this.A.beam.visible = false; }
+  sil() { for (const e of this.A.en) if (e !== this.e && e.alive && e instanceof Karga) this.A.kacir(e); this.A.gozl.visible = true; this.A.scene.remove(this.m); this.A.beam.visible = false; }
 }
 // Elektrikler gider: bütün meydan kararır, düşman yalnız şimşek çakınca seçilir, arada kızıl gözleri parlar
 class Karanlik {
@@ -123,7 +126,9 @@ class Karanlik {
 
 // Dev tekir burnunun dibinden geçer: kıpırdarsan duyar
 class Kipir {
-  constructor(A, st) { this.A = A; this.e = A.bossE; this.ev = this.e.home.clone(); for (const e of A.en) if (e !== this.e && !e.obj && !e.boss) e.gone = 1; const s = this.s = A.pl.pos.clone(), c = this.ev.clone().sub(s).setY(0).normalize(), t = V3(-c.z, 0, c.x), y = (a, b) => s.clone().addScaledVector(t, a).addScaledVector(c, b); this.L = [y(17, 8), y(8, 4.4), y(1.6, 3.1), y(-7, 4.6), y(-10, 12)]; const g = a => a.every(p => A.gy(p.x, p.z, s.y + 2.5) != null); if (!g(this.L)) { const M = [y(-17, 8), y(-8, 4.4), y(-1.6, 3.1), y(7, 4.6), y(10, 12)]; if (g(M)) this.L = M; } this.ses = 0; this.ar = 0; this.bas(); this.e.gezi = (dt, t) => this.yuru(dt, t); this.sy = ''; this.kl = 0; }
+  constructor(A, st) { this.A = A; this.e = A.bossE; this.ev = this.e.home.clone(); A.eb = []; for (const e of A.en) if (e !== this.e && !e.obj && !e.boss) A.kacir(e); const s = this.s = A.pl.pos.clone(), c = this.ev.clone().sub(s).setY(0).normalize(), T = [[17, 8], [8, 4.4], [1.6, 3.1], [-7, 4.6], [-10, 12]], ac = p => { const y = A.gy(p.x, p.z, s.y + 2.5); return y != null && surface(p.x, p.z) < y + 1.2; }; // yol binalardan geçmez: oyuncunun çevresinde açık olan yönü arar
+    let en = -1; for (let i = 0; i < 24 && en < 9; i++) for (const m of [1, -1]) { const a = (i & 1 ? -1 : 1) * Math.ceil(i / 2) * .27, C = c.clone().applyAxisAngle(V3(0, 1, 0), a), t = V3(-C.z, 0, C.x), L = T.map(([u, v]) => s.clone().addScaledVector(t, u * m).addScaledVector(C, v)); let n = 0; L.forEach((p, k) => { if (ac(p)) n++; if (k && ac(p.clone().lerp(L[k - 1], .5))) n++; }); if (n > en) { en = n; this.L = L; } if (n === 9) break; }
+    if (en < 9) { const L = this.L; while (L.length > 2 && !ac(L.at(-1))) L.pop(); } this.ses = 0; this.ar = 0; this.bas(); this.e.gezi = (dt, t) => this.yuru(dt, t); this.sy = ''; this.kl = 0; }
   bas() { const e = this.e, p = this.L[0], y = this.A.gy(p.x, p.z, this.s.y + 2.5) ?? this.s.y; this.i = 1; this.d = 0; e.pos.set(p.x, y, p.z); e.gy = y; e.sp = 0; e.st = 'pus'; e.aware = 0; e.yaw = Math.atan2(this.L[1].x - p.x, this.L[1].z - p.z); }
   yuru(dt, t) {
     const e = this.e, A = this.A, P = A.pl.pos; e.aware = 0; if (this.d > 0) { this.d -= dt; e.sp = damp(e.sp, 0, 5, dt); const a = Math.atan2(P.x - e.pos.x, P.z - e.pos.z); e.yaw += Math.atan2(Math.sin(a - e.yaw), Math.cos(a - e.yaw)) * Math.min(1, dt * 2.4); e.cr = damp(e.cr, .95, 3, dt); if (Math.random() < dt * 9) A.fx.b.add(e.pos.clone().add(V3(Math.sin(e.yaw) * 1.75, 1.15, Math.cos(e.yaw) * 1.75)), V3(Math.sin(e.yaw) * .8, .1, Math.cos(e.yaw) * .8), [.5, .55, .6], .16, .05, .9, -.1, 1, .35); }
@@ -135,7 +140,7 @@ class Kipir {
     const y = this.ses < .12 ? '' : '%' + (this.ses * 100 | 0); if (y !== this.sy) { this.sy = y; A.ui.goal(A); } if (this.ses >= 1) { this.ses = 0; this.ar++; A.ui.toast('duydu', '', 'red'); A.audio.hiss(this.e.pos, 1.5); A.audio.play('kedi', 1, { r: .6 }); A.hurt(20, this.e.pos, 1); A.fx.feathers(A.pc, 14); if (this.ar > 1) this.bitti = 1; else this.bas(); }
   }
   hedef() { return null; }
-  sil() { const e = this.e; if (e) { e.gezi = null; e.aware = 1; e.st = 'pus'; e.tm = 2.2; } }
+  sil() { const e = this.e; if (e) { if (surface(e.pos.x, e.pos.z) > e.pos.y + 1.2) { e.pos.copy(e.home); e.gy = e.home.y; } e.gezi = null; e.aware = 1; e.st = 'pus'; e.tm = 2.2; } }
 }
 export const TUR = { rota: Rota, simsek: Simsek, tasi: Tasi, koru: Koru, siper: Siper, kap: Kap, karanlik: Karanlik, kipir: Kipir };
 
@@ -152,14 +157,13 @@ export function demirAv(e, dt, t, P) {
 // Görev açılışı: kısa, geçilebilen kamera yolu. c: kamera noktaları, b: bakış noktaları
 const n = (f, a, b, y) => { const q = f(a, b); return V3(q.x, y, q.z); };
 const AC = {
-  m2: { c: [n(P1, 34, 40, 19), n(P1, 4, 34, 9)], b: [n(P1, 12, 20, 13), n(P1, -6, 6, 13)] },
+  m2: { c: [n(P1, 26, 33, 21), n(P1, 4, 27, 16)], b: [n(P1, 12, 20, 13), n(P1, -6, 6, 13)] },
   m3: { c: [n(P1, -34, 40, 30), n(P1, -20, 52, 27.5)], b: [n(P1, -9.5, 69, 24), n(P1, -9.5, 69, 24)] },
-  m4: { c: [n(P1, 92, 34, 12), n(P1, 84, 25, 4.2)], b: [n(P1, 60, 10, 6), n(P1, 62, 13, 3)] },
+  m4: { c: [n(P1, -2, 34, 9), n(P1, -9.5, 27, 4.2)], b: [n(P1, -16, 20, 3), n(P1, -15, 21.5, 2.6)] },
   m5: { c: [n(P2, 22, 34, 78), n(P2, 14, 26, 49)], b: [n(P2, -4, 2, 62), n(P2, 0, 4, 38)] },
   n6: { c: [n(P2, 13, 17, 40.5), n(P2, 6, 12, 39.2)], b: [n(P2, -14, 2, 41), n(P2, -14, 10, 39)] },
   m6: { c: [n(P2, -30, 60, 74), n(P2, -10, 44, 66)], b: [n(P2, 10, -10, 50), n(P2, 19, 40, 57)] },
   m7: { c: [V3(1752, 5, -104), V3(1738, 3.4, -84)], b: [V3(1650, 12, -66), V3(1600, 14, -66)] },
-  n9: { c: [n(P3, -34, -26, 40), n(P3, -20, -14, 33)], b: [n(P3, 30, 14, 26), n(P3, 60, 30, 24)] },
   m8: { c: [n(P3, 46, 30, 7), n(P3, 36, 13, 17)], b: [n(P3, 4, 0, 14), n(P3, 6, 0, 28)] }
 };
 export const AC_SURE = 3.6;
