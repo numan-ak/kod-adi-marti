@@ -1,0 +1,34 @@
+// Uçuş hissi: kanat ucu izleri, hız çizgileri, suyu sıyırma ve yakın geçiş
+import * as THREE from 'three';
+import { clamp, damp, smooth, U } from './util.js';
+import { sdf, solidTop } from './geo.js';
+import { waveY } from './water.js';
+const V3 = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), N = 26, CALM = matchMedia('(prefers-reduced-motion:reduce)').matches;
+export class Hissi {
+  constructor(scene, low) {
+    const g = this.g = new THREE.BufferGeometry(), n = N * 2 * 2; this.p = new Float32Array(n * 3); this.a = new Float32Array(n); const ix = []; for (const k of [0, 1]) for (let i = 0; i < N - 1; i++) { const a = (k * N + i) * 2; ix.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); }
+    g.setAttribute('position', new THREE.BufferAttribute(this.p, 3).setUsage(THREE.DynamicDrawUsage)); g.setAttribute('al', new THREE.BufferAttribute(this.a, 1).setUsage(THREE.DynamicDrawUsage)); g.setAttribute('kn', new THREE.BufferAttribute(new Float32Array(n).map((_, i) => i & 1 ? 1 : -1), 1)); g.setIndex(ix);
+    const m = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, uniforms: U, vertexShader: 'attribute float al; attribute float kn; varying float vA,vK; void main(){ vA=al; vK=kn; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }', fragmentShader: 'varying float vA,vK; uniform vec3 uAmb,uSunCol; void main(){ gl_FragColor=vec4(uAmb*.9+uSunCol*.16+.12,vA*(1.-vK*vK));\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}' });
+    this.o = new THREE.Mesh(g, m); this.o.frustumCulled = false; this.o.renderOrder = 6; this.o.visible = false; scene.add(this.o); this.iz = [[], []]; this.gu = 0; this.low = low;
+    // hız çizgileri: gözün çevresinden akan ince toz
+    const M = this.M = low ? 22 : 46, q = new Float32Array(M * 6), k = new Float32Array(M * 2), R = Math.random; for (let i = 0; i < M; i++) { const a = R() * 6.283, r = 1.5 + R() * 3.4, z = R() * 16; q.set([Math.cos(a) * r, Math.sin(a) * r, z, Math.cos(a) * r, Math.sin(a) * r, z], i * 6); k[i * 2 + 1] = 1; }
+    const h = new THREE.BufferGeometry(); h.setAttribute('position', new THREE.BufferAttribute(q, 3)); h.setAttribute('k', new THREE.BufferAttribute(k, 1)); this.su = { uZ: { value: 0 }, uG: { value: 0 }, uAmb: U.uAmb };
+    this.s = new THREE.LineSegments(h, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: this.su, vertexShader: 'attribute float k; uniform float uZ,uG; varying float vA; void main(){ vec3 p=position; float z=mod(p.z+uZ,16.); vA=uG*smoothstep(0.,4.,z)*smoothstep(16.,11.,z)*(1.-k*.9); p.z=-14.+z-k*(.5+uG*1.3); gl_Position=projectionMatrix*vec4(p,1.); }', fragmentShader: 'varying float vA; uniform vec3 uAmb; void main(){ gl_FragColor=vec4(uAmb+.35,vA*.22);\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}' })); this.s.frustumCulled = false; this.s.renderOrder = 9; this.s.visible = false; scene.add(this.s);
+  }
+  sil() { this.iz[0].length = this.iz[1].length = 0; this.o.visible = this.s.visible = false; this.gu = 0; }
+  update(dt, t, A, cam) {
+    const P = A.pl, fly = P.state === 'fly' && !P.fp && !A.cine && !A.dead, v = P.v; if (!fly && !this.iz[0].length) { this.o.visible = this.s.visible = false; P.siy = 0; return; }
+    if (this.lp && this.lp.distanceToSquared(P.pos) > 64) this.sil(); (this.lp ||= V3()).copy(P.pos);
+    // sert dönüşte ve dalıştan çıkışta kanat ucunda nem izi
+    const g = fly ? clamp(Math.max(smooth(.45, .95, Math.abs(P.roll)) * smooth(13, 20, v), P.diveA * smooth(20, 30, v), smooth(.5, 1.6, (P.pitch - (this.pp ?? P.pitch)) / Math.max(dt, .004)) * smooth(18, 26, v))) : 0; this.pp = P.pitch; this.gu = damp(this.gu, g, g > this.gu ? 9 : 4, dt);
+    const cy = Math.cos(P.yaw), sy = Math.sin(P.yaw), cr = Math.cos(P.roll), sr = Math.sin(P.roll), sp = .60 * (1 - P.diveA * .55);
+    for (const k of [0, 1]) { const s = k ? 1 : -1, L = this.iz[k]; for (const q of L) q.t += dt; while (L.length && L.at(-1).t > .55) L.pop(); if (fly && this.gu > .04) { const x = s * sp * cr, y = -s * sp * sr + .03, w = V3(P.pos.x + cy * x + sy * .12, P.pos.y + y, P.pos.z - sy * x + cy * .12); if (!L.length || L[0].p.distanceTo(w) > .5) { L.unshift({ p: w, t: 0, g: this.gu }); if (L.length > N) L.pop(); } else if (L.length) L[0].p.copy(w); } }
+    let on = 0; const e = V3(), d = V3(); for (const k of [0, 1]) { const L = this.iz[k]; for (let i = 0; i < N; i++) { const q = L[Math.min(i, L.length - 1)], j = (k * N + i) * 2; if (!q || L.length < 2) { this.a[j] = this.a[j + 1] = 0; continue; } const r = L[Math.min(i + 1, L.length - 1)], b = L[Math.max(0, Math.min(i, L.length - 1) - 1)]; d.subVectors(b.p, r.p); e.subVectors(cam.position, q.p).cross(d).setLength(.010 + q.t * .030); this.p.set([q.p.x + e.x, q.p.y + e.y, q.p.z + e.z, q.p.x - e.x, q.p.y - e.y, q.p.z - e.z], j * 3); this.a[j] = this.a[j + 1] = i < L.length ? q.g * Math.max(0, 1 - q.t / .55) * smooth(0, .05, q.t) * smooth(1.2, 5, q.p.distanceTo(cam.position)) * .15 : 0; on = 1; } }
+    this.o.visible = !!on; if (on) { this.g.attributes.position.needsUpdate = this.g.attributes.al.needsUpdate = true; }
+    const h = CALM || !fly ? 0 : smooth(23, 36, v); this.hz = damp(this.hz || 0, h, 5, dt); this.su.uZ.value = (this.su.uZ.value + v * dt * 1.5) % 16; this.su.uG.value = this.hz; this.s.visible = this.hz > .03;
+    // suyu sıyırma: kanat altındaki hava yastığı hız verir, ayaklar suyu çizer
+    P.siy = 0; if (fly && v > 9 && !P.yuk) { const wy = waveY(P.pos.x, P.pos.z, t), y = P.pos.y - wy; if (y < 1.7 && y > 0 && sdf(P.pos.x, P.pos.z) < 0 && solidTop(P.pos.x, P.pos.z) < .5) { P.siy = smooth(1.7, .7, y); this.sq = (this.sq || 0) + dt * v; if (P.siy > .35 && this.sq > (this.low ? 1.5 : .8)) { this.sq = 0; const G = A.game.parts, f = P.sv, l = Math.hypot(f.x, f.z) || 1, fx = f.x / l, fz = f.z / l; for (const s of [-1, 1]) for (let i = 0; i < (this.low ? 2 : 4); i++) G.add(P.pos.x - fx * .2 + s * -fz * .22, wy + .04, P.pos.z - fz * .2 + s * fx * .22, fx * v * (.55 + Math.random() * .3) + s * -fz * (.8 + Math.random() * 2), .7 + Math.random() * 1.7 * P.siy, fz * v * (.55 + Math.random() * .3) + s * fx * (.8 + Math.random() * 2), .30 + Math.random() * .2, .008 + Math.random() * .016); } if (P.siy > .5 && t > (this.ss || 0)) { this.ss = t + .42; A.audio.play('yuz', .16 * P.siy, { t: .45, r: 1.15 + Math.random() * .2 }); } } }
+    // yakın geçiş: hızla duvar ya da direk kenarından süzülünce rüzgâr sesi
+    if (fly && v > 17 && P.G && t > (this.yt || 0)) { this.yt = t + .09; const r = V3(Math.cos(P.yaw), 0, -Math.sin(P.yaw)); let k = 0; for (const s of [-1, 1]) { const q = P.G.ray({ x: P.pos.x, y: P.pos.y, z: P.pos.z }, { x: r.x * s, y: 0, z: r.z * s }, 2.1); if (q) k = s; } if (k && !this.yk) { A.audio.whoosh(.16 + .22 * smooth(17, 32, v), 1.25 + Math.random() * .3); P.shake = Math.max(P.shake, .16); } this.yk = k; }
+  }
+}

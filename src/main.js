@@ -19,7 +19,7 @@ import { Meydan, unpack } from './meydan.js';
 import { toW } from './meydanyer.js';
 import props from './props.json';
 import { Yer } from './dunya.js';
-import { buildGalata } from './galata.js'; import { yakinKur, onKur } from './city.js';
+import { Hissi } from './hissi.js'; import { buildGalata } from './galata.js'; import { yakinKur, onKur } from './city.js';
 import { Efekt } from './efekt.js';
 import { Ajan } from './ajan.js';
 import { cast, covers } from './dunya.js';
@@ -46,7 +46,9 @@ let this_ = 0; const ZT = [], step = async i => { ZT.push([i, performance.now() 
 
 async function boot() {
   let renderer; try { renderer = new THREE.WebGLRenderer({ canvas: $('#c'), antialias: !q.post && (coarse || !zayif), powerPreference: 'high-performance', stencil: false }); } catch (e) { $('#lp').textContent = ui.t.err; return; }
-  renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = .82; renderer.shadowMap.enabled = q.shadow > 0; renderer.shadowMap.type = THREE.PCFShadowMap; renderer.info.autoReset = false;
+  // hafif modda ek geçiş yok: renk ayarı ton eşlemenin içinde yapılır, telefona yük bindirmez
+  if (!q.post) THREE.ShaderChunk.tonemapping_pars_fragment = THREE.ShaderChunk.tonemapping_pars_fragment.replace(/(color = ACESOutputMat \* color;[\s\S]*?)return saturate\( color \);/, '$1color = saturate( color ); float gL = dot( color, vec3( .3, .59, .11 ) ); color = mix( vec3( gL ), color, 1.05 ); color = mix( color, color * color * ( 3. - 2. * color ), .16 ); color *= mix( vec3( .95, .99, 1.07 ), vec3( 1.04, 1., .95 ), smoothstep( .12, .7, gL ) ); return saturate( color );');
+  renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = q.post ? .94 : .84; renderer.shadowMap.enabled = q.shadow > 0; renderer.shadowMap.type = THREE.PCFShadowMap; renderer.info.autoReset = false;
   // Direct3D ve Metal üstünde "flat" değişkenler her üçgene ek bir aşama ekler; ilk köşe kuralı bunu kaldırır (değer üçgen boyunca zaten aynı)
   const ilk = () => { const e = renderer.getContext().getExtension('WEBGL_provoking_vertex'); e?.provokingVertexWEBGL(e.FIRST_VERTEX_CONVENTION_WEBGL); }; ilk(); $('#c').addEventListener('webglcontextrestored', ilk); { // dünyaya gömülü parçaların merkezi başlangıç noktasında kalır; gerçek merkeze göre yakından uzağa sırala ki örtülen piksel boyanmasın
     const uz = (r, k) => { const o = r.object; if (r.kare === k && r.uo === o) return r.uz; r.kare = k; r.uo = o; const g = o.geometry; let d = 0; if (!o.isInstancedMesh && g?.boundingSphere) { const s = g.boundingSphere, e = o.matrixWorld.elements, c = s.center, x = e[0] * c.x + e[4] * c.y + e[8] * c.z + e[12] - U.uCam.value.x, y = e[1] * c.x + e[5] * c.y + e[9] * c.z + e[13] - U.uCam.value.y, z = e[2] * c.x + e[6] * c.y + e[10] * c.z + e[14] - U.uCam.value.z; d = Math.max(0, Math.sqrt(x * x + y * y + z * z) - s.radius * .8); } else d = 60; return r.uz = d; }; let sk = 0; renderer.siraKare = () => sk++;
@@ -61,6 +63,7 @@ async function boot() {
   await step(5); const life = new Life(scene, mat, q, dyn, water); mey.folk(scene, life.crowd); buildFlags(scene, dyn.flags); const glows = buildGlows(scene, lamps, 5);
   await step(6); const gull = new Gull(q.low); scene.add(gull.root); ZT.push(['marti', performance.now() | 0]); const pier = buildPier(scene, dyn); ZT.push(['iskele', performance.now() | 0]); const pl = new Player(gull), inp = new Input($('#c')); inp.invert = opt.inv; inp.sens = opt.sens; buildGalata(scene, mat, q); yakinKur(40, -345, 230); const yer = new Yer(new Ground(scene, life.ferries)); pl.G = yer.build(scene, mat); const game = new Game(scene, pl, life, audio, ui); game.mey = mey; mey.whoosh = n => audio.play('kumas', Math.min(.6, .1 * n), { r: 1.6 }); mey.bell = t => { const d = Math.hypot(t.p[0] - pl.pos.x, t.p[2] - pl.pos.z); if (d < 120) audio.bell(.16 * (1 - d / 120)); };
   const fx = new Efekt(scene, q.low), kedi = await unpack('pk-kedi'), A = new Ajan({ scene, pl, inp, game, life, mey, audio, ui, fx, sky, cam, kedi, mat, yer, low: q.low }); ZT.push(['ajan', performance.now() | 0]); ui.A = A; ui.apply(); ui.hp(A);
+  const hissi = new Hissi(scene, q.low); A.hissi = hissi;
   sadeGolge(renderer, scene, () => pl.pos);
   // açılış pozu: martı iskele babasında
   const vd = new THREE.Vector3(-.95, 0, .31).normalize();
@@ -97,8 +100,9 @@ async function boot() {
 
   const E = new THREE.Euler(0, 0, 0, 'YXZ');
   const sim = dt => {
+    if (A.don > 0) { A.don -= dt; dt *= .06; } // vuruş anı: iki üç karelik donma
     { const ag = A.slT > 0; if (ag) { A.slT -= dt; dt *= A.slT < .18 ? lerp(1, A.slow, A.slT / .18) : A.slow; } audio.agir((ag && A.slU > .4 || A.ani_?.gt && !A.ani_.gt.y || A.sok > 0) && playing ? 1 : 0); } t += dt; U.uTime.value = t; const st_ = A.wx?.storm ? 2.6 : 1, ws = (3.2 + Math.sin(t * .05) * 1.4 + Math.sin(t * .23) * .6) * (playing ? st_ : 1); wind.set(ws * .74, 0, -ws * .67); life.update(dt, t, cam.position); mey.update(dt, t, pl, cam.position, wind); fx.update(dt, cam.position, ws, A.rain || 0);
-    if (playing) { if (A.cine) { inp.x = inp.y = 0; inp.flap = inp.dive = inp.fire = inp.zoom = false; inp.mx = inp.my = 0; } else { inp.read(); if (A.ani?.kilit) { inp.x = inp.y = 0; inp.flap = inp.dive = false; } if (A.okuyor) { inp.x = inp.y = inp.mx = inp.my = 0; inp.flap = inp.dive = inp.fire = inp.zoom = false; } if (pl.state !== 'dead') pl.steer(dt, inp); } if (!A.cine || pl.state === 'perch' && !A.cine.film) pl.update(dt, t, inp); game.update(dt, t); A.update(dt, t); if (A.cine) A.cineCam(cam); else pl.camera(cam, dt, t, inp, (o, d, l) => cast(o, d, l, pl.state === 'dead' ? null : pl.G).k); if (A.ani_?.gz) A.ani_.goz(cam, dt / Math.max(.05, A.slT > 0 ? A.slow : 1)); }
+    if (playing) { if (A.cine) { inp.x = inp.y = 0; inp.flap = inp.dive = inp.fire = inp.zoom = false; inp.mx = inp.my = 0; } else { inp.read(); if (A.ani?.kilit) { inp.x = inp.y = 0; inp.flap = inp.dive = false; } if (A.okuyor) { inp.x = inp.y = inp.mx = inp.my = 0; inp.flap = inp.dive = inp.fire = inp.zoom = false; } if (pl.state !== 'dead') pl.steer(dt, inp); } if (!A.cine || pl.state === 'perch' && !A.cine.film) pl.update(dt, t, inp); game.update(dt, t); A.update(dt, t); if (A.cine) A.cineCam(cam); else pl.camera(cam, dt, t, inp, (o, d, l) => cast(o, d, l, pl.state === 'dead' ? null : pl.G).k); hissi.update(dt, t, A, cam); if (A.ani_?.gz) A.ani_.goz(cam, dt / Math.max(.05, A.slT > 0 ? A.slow : 1)); }
     else { // açılış: yakın plan, hafif nefes alan kamera
       menuA += dt; inp.x = inp.y = 0; inp.flap = false; pl.pin = true; pl.update(dt, t, inp); const nar = W < H, p = pl.pos, rt = new THREE.Vector3(-vd.z, 0, vd.x), D = nar ? 1.95 : 1.32, br = Math.sin(menuA * .23) * .035; cam.position.set(p.x, p.y + .16 + Math.sin(menuA * .31) * .012, p.z).addScaledVector(vd, -D).addScaledVector(rt, (nar ? .02 : -.36) + br); const la = new THREE.Vector3(p.x, p.y + (nar ? -.30 : .165), p.z).addScaledVector(rt, (nar ? .02 : -.36) + br * .3).addScaledVector(vd, 2); cam.lookAt(la); if (cam.fov !== 44) { cam.fov = pl.fov = 44; cam.updateProjectionMatrix(); } game.parts.update(dt); A.t = t; A.bolt(dt);
     }

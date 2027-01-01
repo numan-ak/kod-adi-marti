@@ -34,7 +34,7 @@ export class His {
   ekle(k = 1) { this.n += k; this.t = 5; this.en = Math.max(this.en, this.n); this.A.ui.seri(this.n); if (this.n % 3 === 0) { this.A.s.jet++; this.A.ui.jet(this.A); } if (this.n > 1) this.A.audio.play('fis', .22, { r: Math.min(2, .9 + this.n * .09), j: 0 }); }
   // ---------- Vuruşun karşılığı ----------
   vurdu(e, d, dir, w, kf, oldu) {
-    const A = this.A; if (e.obj) { if (oldu && e.k !== 'teneke') this.ekle(); return; } if (oldu) { this.ekle(kf ? 2 : 1); vib(e.boss ? [40, 40, 90] : 18); if (!e.boss) A.yavas(.3, .07); if (kf) A.ui.toast('kafa'); return; } if (kf) vib(8);
+    const A = this.A; if (e.obj) { if (oldu && e.k !== 'teneke') this.ekle(); return; } if (oldu) { this.ekle(kf ? 2 : 1); vib(e.boss ? [40, 40, 90] : 18); if (!e.boss) { A.don = w === 'gaga' || kf ? .075 : .05; A.pl.fk = kf ? 3.2 : 2; } if (dir) A.fx.savrul(e.c, dir, kf ? 16 : 10, e.g ? undefined : [.06, .06, .08]); if (kf) A.ui.toast('kafa'); return; } if (kf) { vib(8); A.don = .03; }
     if (e.boss) { this.yara(e); return; } if (!(e instanceof Marti) || e instanceof Patron || e.uc_ || e.tutuk) return;
     if (w === 'lazer') { e.stg = Math.max(e.stg || 0, .22); e.titre = .22; if (Math.random() < .5) A.fx.spark(e.c, 3, [.6, 2.4, 4.4]); }
     else if (w === 'palamut' || w === 'midye' || w === 'bomba') { if (dir) { e.kalkanAt?.(); e.savur(dir, w === 'palamut' ? 10 : 6.5); } }
