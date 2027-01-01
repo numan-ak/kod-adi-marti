@@ -2,7 +2,7 @@
 
 İstanbul'da geçen, tarayıcıda çalışan 3B ajan oyunu. Teşkilatı satan usta ajan Jonathan'a karşı tek başına bir martı. Üç bölüm, on görev, altı boss, oynanabilen beş anı, sekiz saklı mektup, Nuri'nin yükseltme tezgâhı, açılışta seçilen üç zorluk seviyesi (Hikâye'de tam nişan yardımı, Normal ve Zor'da silah menzili), görev başına üç simitlik ustalık puanı, oyun bitince açılan boss yarışı ve silahsız bir son uçuş.
 
-**[▶ Tarayıcıda oyna](https://numanak.com/kod-adi-marti/)** · [Tanıtım videosu](https://numanak.com/assets/marti-demo.mp4) · [English](https://numanak.com/kod-adi-marti/en/)
+**[▶ Tarayıcıda oyna](https://numanak.com/kod-adi-marti/)** · [Tanıtım videosu](https://numanak.com/kod-adi-marti/tanitim.mp4) · [English](https://numanak.com/kod-adi-marti/en/)
 
 [![Kod Adı Martı: güneş gözlüklü bir martı, iskelede bir babanın üstünde](og.jpg)](https://numanak.com/kod-adi-marti/)
 
