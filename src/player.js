@@ -106,7 +106,7 @@ export class Player {
   tryPerch(cast, gy) { // E: bakılan yüzeye, yakındaki zirveye ya da alttaki zemine kon
     const P = this.pos, dir = this.aimDir(); let b = null, bd = 30; for (const p of perches) { const v = V3(p.x, p.y, p.z).sub(P), d = v.length(); if (d < bd && (d < 7 || v.dot(dir) / d > .86)) { bd = d; b = p; } } if (b) return this.approach(b);
     const ferry = d => { const x = P.x + dir.x * d, z = P.z + dir.z * d, [h, s] = this.floor(x, z, P.y); if (!s?.o || P.y - h > 16) return null; const c = Math.cos(s.rot), n = Math.sin(s.rot), dx = x - s.x, dz = z - s.z; return { x, y: h, z, s, l: [dx * c - dz * n, dx * n + dz * c] }; }; for (let d = 0; d < 20; d += 2) { const g = ferry(d); if (g) return this.approach(g); }
-    const at = (x, z, top) => { if (sdf(x, z) < 0 && solidTop(x, z) < .5) return null; const y = gy(x, z, top) ?? null; return y != null && P.y - y < 60 ? { x, y, z } : null; };
+    const at = (x, z, top) => { if (sdf(x, z) < 0 && solidTop(x, z) < .5) return null; const y = gy(x, z, top) ?? null; return y != null && P.y - y < 60 && !cast(V3(x, y + .3, z), V3(0, 1, 0), 1.3).hit && !cast(V3(x, y + 1.9, z), V3(0, -1, 0), 1.6).hit ? { x, y, z } : null; };
     if (dir.y < .25) { const c = cast(P, dir, 42); if (c.hit) for (const b of [.25, .8, 1.6, 3]) { const k = Math.max(0, c.k - b), y = P.y + dir.y * k, g = at(P.x + dir.x * k, P.z + dir.z * k, y + .9); if (g && Math.abs(g.y - y) < 6) return this.approach(g); } }
     for (const d of [5, 2.5, 0, 9]) { const x = P.x + dir.x * d, z = P.z + dir.z * d, h = surface(x, z), g = h < P.y + .5 ? at(x, z, Math.min(P.y, h + 2.5)) || at(x, z, h + .6) : null; if (g && g.y < P.y + .5) return this.approach(g); } return false;
   }

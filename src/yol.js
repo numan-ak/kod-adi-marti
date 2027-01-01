@@ -28,7 +28,7 @@ export class Yol {
     if (P.state === 'swim') { P.launch(); P.sv.y = 6; } if (P.pos.y < 5 && l > 50) P.sv.y += 14 * dt;
     // rüzgâr arkadan: hedefe dönükken yol kısalır
     to.normalize(); const on = Math.max(0, f.dot(to)); if (P.state === 'fly' && l > 40 && P.sv.length() > 7) P.pos.addScaledVector(to, on * (this.n === 2 ? 13 : 0) * clamp((l - 40) / 60) * dt);
-    if ((this.wt -= dt) < 0) { this.wt = .5; const a = this.a, b = this.b, k = clamp((p - .12) / .7), q = {}; for (const m of ['fog', 'cloud']) q[m] = lerp(a[m], b[m], k); q.day = lerp(a.day, b.day + (b.day < a.day ? 1 : 0), k) % 1; /* gece şafağa doğru ilerler, geri dönmez */ q.rain = lerp(a.rain, b.rain, clamp((p - .3) / .5)); if (q.rain < .04) q.rain = 0; q.wet = q.rain; q.storm = b.storm && p > .55 ? 1 : 0; A.weather(q, 0, 1); }
+    if ((this.wt -= dt) < 0) { this.wt = .5; const a = this.a, b = this.b, k = clamp((p - .12) / .7), q = {}; for (const m of ['fog', 'cloud']) q[m] = lerp(a[m], b[m], k); q.day = lerp(a.day, b.day + (b.day < a.day ? 1 : 0), k) % 1; /* gece şafağa doğru ilerler, geri dönmez */ q.rain = lerp(a.rain, b.rain, clamp((p - .3) / .5)); if (q.rain < .04) q.rain = 0; q.wet = q.rain; q.storm = b.storm ? clamp((p - .3) / .5) : 0; A.weather(q, 0, 1); }
     if (p > .5 && !this.m1) { this.m1 = 1; A.mey.hide(this.n); }
     const R = REP[this.n]; if (this.i < R.length && p >= R[this.i][0] && !A.q_.length && !A.line) this.de(R[this.i++][1]);
     this.n === 1 ? this.eksil(dt, p) : this.cagri(dt, t, p); this.ciz(dt, t, f);

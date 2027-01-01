@@ -33,9 +33,9 @@ class Kard {
 }
 // Kargayı izle: vurma, ürkütme. Yolun sonunda kraliçe var
 export function takip(A, st) {
-  const c = new THREE.CatmullRomCurve3(st.yol.map(([u, v, y]) => { const p = P1(u, v); return V3(p.x, y, p.z); }), false, 'centripetal'), n = c.getLength(), e = A.spawn(['karga', P1(st.yol[0][0], st.yol[0][1], st.yol[0][2])]); let k = 0, kork = 0, sp = 9;
+  const c = new THREE.CatmullRomCurve3(st.yol.map(([u, v, y]) => { const p = P1(u, v); return V3(p.x, y, p.z); }), false, 'centripetal'), n = c.getLength(), e = A.spawn(['karga', P1(st.yol[0][0], st.yol[0][1], st.yol[0][2])]); let k = 0, kork = 0, sp = 9, w = 0, ta = 0;
   e.key = 1; e.tutuk = 1; e.kc = 1; const urk = () => { if (kork > 0) return; kork = 2.6; A.audio.caw(e.pos, 1.2); A.ui.toast('urk'); };
   e.hit = () => { urk(); return false; };
-  e.update = dt => { e.t += dt; const d = e.pos.distanceTo(A.pl.pos); kork -= dt; if (d < 6.5) urk(); sp = damp(sp, kork > 0 ? 21 : d > 46 ? 2.5 : d > 32 ? 7 : 11.5, 2.5, dt); k = Math.min(n, k + sp * dt); const u = k / n, p = c.getPointAt(u), v = c.getTangentAt(u); p.y += Math.sin(e.t * 2.3) * .4; e.pos.copy(p); e.c.copy(p); e.vel.copy(v).multiplyScalar(sp); if (Math.random() < dt * .22) A.audio.caw(e.pos, .95); if (k >= n) { e.alive = false; e.gone = 1; } };
+  e.update = dt => { e.t += dt; const d = e.pos.distanceTo(A.pl.pos); kork -= dt; if (d < 6.5) urk(); w = damp(w, kork <= 0 && d > 40 ? 1 : 0, 1.6, dt); sp = damp(sp, kork > 0 ? 21 : d > 32 ? 7 : 11.5, 2.5, dt); k = Math.min(n, k + sp * dt * Math.max(0, 1 - w * 1.06)); const u = k / n, p = c.getPointAt(u), v = c.getTangentAt(u); p.y += Math.sin(e.t * 2.3) * .4; if (w > .02) { ta += dt * 1.7; const s = v.clone().cross(V3(0, 1, 0)).normalize(); p.addScaledVector(s, (1 - Math.cos(ta)) * 3.4 * w).addScaledVector(v, Math.sin(ta) * 3.4 * w); v.multiplyScalar(1 - w).addScaledVector(s, Math.sin(ta) * w).addScaledVector(c.getTangentAt(u), Math.cos(ta) * w).normalize(); } else ta = 0; e.pos.copy(p); e.c.copy(p); e.vel.copy(v).multiplyScalar(sp); if (Math.random() < dt * .22) A.audio.caw(e.pos, .95); if (k >= n) { e.alive = false; e.gone = 1; } };
   return e;
 }

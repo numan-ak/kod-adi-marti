@@ -3,7 +3,7 @@ import { sirtla } from './sirt.js';
 import * as THREE from 'three';
 import { Gull } from './gull.js';
 import { gun, harness, bandana, mask, fedora, patchEye, chain, crown, shades, tepsi, termos, dronGeo, metal, objGeo, fishRocket } from './techizat.js';
-import { V3, cast, see, covers } from './dunya.js';
+import { V3, HOMES, cast, see, covers } from './dunya.js';
 import { surface, sdf } from './geo.js';
 import { clamp, damp, lerp, wrapPi, patch, U } from './util.js';
 const rnd = (a, b) => a + Math.random() * (b - a), UP = V3(0, 1, 0);
@@ -85,8 +85,8 @@ export class Marti extends Dusman {
     this.air ? this.fly(dt, t, d) : this.ground(dt, t, d); this.kor(dt); this.pose(dt, t); this.c.copy(this.pos).y += this.air ? .02 : (.30 - .13 * (this.cr || 0)) * this.sc;
   }
   // Gizli görev: yalnız baktığı koniyi görür, fark etmesi zaman alır
-  fark(dt, d) { const P = this.A.pc, a = Math.abs(wrapPi(Math.atan2(-(P.x - this.pos.x), -(P.z - this.pos.z)) - this.yaw)), R = 17, on = d < 2.6 || d < R && a < .8 && this.sees(); this.sup = clamp((this.sup || 0) + (on ? (1.5 - d / R) * 1.15 : -.45) * dt); return this.sup >= 1; }
-  idle(dt) { this.sp = 0; if ((this.tm -= dt) < 0) { this.tm = rnd(1.5, 4); this.ty = this.yaw + rnd(-1.4, 1.4); } this.yaw += wrapPi((this.ty ?? this.yaw) - this.yaw) * Math.min(1, dt * 2); this.floor(dt); }
+  fark(dt, d) { const P = this.A.pc, a = Math.abs(wrapPi(Math.atan2(-(P.x - this.pos.x), -(P.z - this.pos.z)) - this.yaw)), R = 17, on = d < 2.6 || d < R && a < .8 && this.sees(); this.sup = clamp((this.sup || 0) + (on ? (1.5 - d / R) * 1.3 * (this.A.pl.v > 15 ? 1.6 : 1) : -.45) * dt); return this.sup >= 1; }
+  idle(dt) { this.sp = 0; if ((this.tm -= dt) < 0) { this.tm = rnd(1.5, 4); if (this.giz && this.ev0 == null) { const h = HOMES[this.A.ch]; this.ev0 = Math.atan2(-(h.x - this.pos.x), -(h.z - this.pos.z)); this.yaw = this.ev0; } this.ty = this.giz ? this.ev0 + rnd(-1, 1) : this.yaw + rnd(-1.4, 1.4); /* nöbetçi yuva tarafını tarar, arkası açık kalır */ } this.yaw += wrapPi((this.ty ?? this.yaw) - this.yaw) * Math.min(1, dt * 2); this.floor(dt); }
   ground(dt, t, d) {
     const A = this.A, P = A.pl.pos, dn = this.donus || 7, face = a => { this.yaw += clamp(wrapPi(a - this.yaw), -dn * dt, dn * dt); }; if (this.tip === 'nisan' || this.tip === 'sifa') { this.ozel(dt, d, face); return; } this.tm -= dt; const at = Math.atan2(-(P.x - this.pos.x), -(P.z - this.pos.z));
     if (!this.boss) manga(A); if (!this.kc && !this.boss && !this.post && this.hp < this.max * .35) { this.kc = 1; const p = this.spot(1); if (p) { this.hb = 0; this.kos(p, 'kac'); A.audio.pain(this.pos); } }
@@ -205,7 +205,7 @@ let DG, BM, EY; export class Dron extends Dusman {
     else { this.a += dt * .45; tg = A.pc.clone().add(V3(Math.cos(this.a) * 9, 3.6 + Math.sin(this.t) * .8, Math.sin(this.a) * 9)); this.yaw += wrapPi(Math.atan2(A.pc.x - this.pos.x, A.pc.z - this.pos.z) - this.yaw) * Math.min(1, dt * 4); this.tm -= dt; if (this.ch > 0) { this.ch -= dt; const o = this.pos.clone().add(V3(Math.sin(this.yaw) * .3, -.06, Math.cos(this.yaw) * .3)); if (this.ch > .28) { this.aim = A.pc.clone(); A.fx.tracer(o, this.aim, [2.2, .12, .06], .012, .03); } else if (!this.lk) { this.lk = 1; A.audio.beep(d, 1.6); } if (this.ch <= 0) { this.lk = 0; const q = this.aim.clone().sub(o), l = q.length(); q.divideScalar(l); const k = cast(o, q, l + 4).k, e = o.clone().addScaledVector(q, k); A.fx.tracer(o, e, [6, .7, .3], .055, .16); A.audio.laser(this.pos); A.fx.spark(e, 8, [5, .8, .4]); const w = A.pc.clone().sub(o), pj = w.dot(q); if (pj > 0 && pj < k && w.addScaledVector(q, -pj).length() < .42) A.hurt(13, this.pos); this.tm = rnd(1.6, 3); } } else if (this.tm < 0 && d < 34) { if (this.sees()) { this.ch = 1.15; A.audio.beep(d); } else this.tm = .5; } }
     const f = surface(tg.x, tg.z) + 1.4; if (tg.y < f) tg.y = f; const q = tg.sub(this.pos); this.vel.lerp(q.clampLength(0, 7.5), 1 - Math.exp(-1.7 * dt)); this.pos.addScaledVector(this.vel, dt); const h = surface(this.pos.x, this.pos.z) + .8; if (this.pos.y < h) this.pos.y = damp(this.pos.y, h, 8, dt); this.c.copy(this.pos); this.o.position.copy(this.pos); this.o.rotation.set(clamp(this.vel.length() * .03, 0, .3), this.yaw, Math.sin(this.t * 2) * .05, 'YXZ'); this.ey.scale.setScalar(this.ch > 0 ? 1.6 + Math.sin(t * 50) * .4 : 1);
   }
-  fark(dt, d) { const P = this.A.pc, a = Math.abs(wrapPi(Math.atan2(P.x - this.pos.x, P.z - this.pos.z) - this.yaw)), on = d < 20 && a < .62 && P.y < this.pos.y + 1.5 && this.sees(); this.sup = clamp((this.sup || 0) + (on ? 1.05 : -.45) * dt); return this.sup >= 1; }
+  fark(dt, d) { const P = this.A.pc, a = Math.abs(wrapPi(Math.atan2(P.x - this.pos.x, P.z - this.pos.z) - this.yaw)), on = d < 20 && a < .62 && P.y < this.pos.y + 1.5 && this.sees(); this.sup = clamp((this.sup || 0) + (on ? 1.15 * (this.A.pl.v > 15 ? 1.6 : 1) : -.45) * dt); return this.sup >= 1; }
   die(dir) { this.vel.set(0, 2, 0); if (dir) this.vel.addScaledVector(dir, 3); this.A.fx.boom(this.pos, 1.6); this.A.audio.boom(.3, this.pos); }
 }
 

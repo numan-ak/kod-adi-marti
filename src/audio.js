@@ -43,8 +43,11 @@ export class Audio {
     const w = async () => { while (q.length && ok()) await one(q.shift()); }; await Promise.all([w(), w(), w()]);
   }
   loop(n) { const c = this.c, b = this.B[n], s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain(); s.buffer = b; s.loop = true; s.loopStart = PRE[n]; f.type = 'lowpass'; f.Q.value = .3; f.frequency.value = { deniz: 1100, yagmur: 3000, kalabalik: 750, pervane: 1300 }[n]; s.loopEnd = s.loopStart + LOOP[n]; g.gain.value = 0; s.connect(f).connect(g).connect(this.cv); s.start(); this.N[n] = { s, g: g.gain, r: s.playbackRate, v: 0 }; }
-  set(k, v) { this[k] = v; if (!this.c) return; const t = this.c.currentTime; if (k === 'sfx') { this.fx.gain.setTargetAtTime(v ? 1 : 0, t, .1); this.vo.gain.setTargetAtTime(v ? VO : 0, t, .1); } if (k === 'music') this.mu.gain.setTargetAtTime(v ? .80 : 0, t, .3); }
-  pause(p) { if (!this.c) return; this.held = p; const t = this.c.currentTime; this.fx.gain.setTargetAtTime(p || !this.sfx ? 0 : 1, t, .08); this.vo.gain.setTargetAtTime(p || !this.sfx ? 0 : VO, t, .08); }
+  set(k, v) { this[k] = v; if (!this.c) return; const t = this.c.currentTime; if (k === 'sfx') { this.fx.gain.setTargetAtTime(v ? 1 : 0, t, .1); this.vo.gain.setTargetAtTime(v ? this.vk() : 0, t, .1); } if (k === 'music') this.mu.gain.setTargetAtTime(v ? .80 : 0, t, .3); }
+  pause(p) { if (!this.c) return; this.held = p; const t = this.c.currentTime; this.fx.gain.setTargetAtTime(p || !this.sfx ? 0 : 1, t, .08); this.vo.gain.setTargetAtTime(p || !this.sfx ? 0 : this.vk(), t, .08); }
+  // Konuşma düzeyi: 0 kapalı, 1 az, 2 normal. Kapalıyken altyazı sürer
+  vk() { return VO * [0, .5, 1][this.ko ?? 2]; }
+  konus(k) { this.ko = k; if (!this.c) return; if (!k) this.hush(); if (this.sfx && !this.held) this.vo.gain.setTargetAtTime(this.vk(), this.c.currentTime, .1); }
   sleep(p) { if (this.c) p ? this.c.suspend() : this.c.resume(); }
   // Uzaklık ve yön: konum verilirse sola sağa da yerleşir
   loc(d) { if (d == null) return [1, 0, 0]; if (typeof d === 'number') return [1 / (1 + (d / 14) ** 1.5), 0, d]; const l = this.lst, x = d.x - l.x, y = d.y - l.y, z = d.z - l.z, r = Math.hypot(x, y, z), p = r > .5 ? clamp((x * Math.cos(l.a) - z * Math.sin(l.a)) / r, -1, 1) * .8 : 0; return [1 / (1 + (r / 14) ** 1.5), p, r]; }
@@ -82,7 +85,7 @@ export class Audio {
   cloth(v = .3) { this.play('kumas', v, { r: 1.3 }); }
   radio(on) { this.play('kusan', on ? .22 : .14, { r: 1.5 }); }
   // Seslendirme dosyası varsa çalar, süresini döndürür
-  talk(id, lang, radio) { this.voN?.stop?.(); this.voN = null; const s = this.B['k-' + lang + '-' + id] && this.play('k-' + lang + '-' + id, 1, { to: radio ? this.rad : this.vo, j: 0 }); this.voN = s; if (s) { this.kis(s.buffer.duration); s.onended = () => { if (this.voN === s) { this.voN = null; this.kis(0); } }; } return s ? s.buffer.duration : 0; }
+  talk(id, lang, radio) { this.voN?.stop?.(); this.voN = null; if (this.ko === 0) return null; const s = this.B['k-' + lang + '-' + id] && this.play('k-' + lang + '-' + id, 1, { to: radio ? this.rad : this.vo, j: 0 }); this.voN = s; if (s) { this.kis(s.buffer.duration); s.onended = () => { if (this.voN === s) { this.voN = null; this.kis(0); } }; } return s ? s.buffer.duration : 0; }
   // Biri konuşurken müzik ve çevre yumuşakça çekilir, söz bitince geri gelir
   kis(d) { if (!this.c) return; const t = this.c.currentTime; for (const [n, v] of [[this.mk, .42], [this.fk, .55]]) { const p = n.gain; p.cancelScheduledValues(t); if (d) p.setTargetAtTime(v, t, .09); p.setTargetAtTime(1, t + Math.max(0, d - .05), .45); } }
   hush() { if (this.voN) this.kis(0); try { this.voN?.stop(); } catch { } this.voN = null; }

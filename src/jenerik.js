@@ -10,7 +10,7 @@ const T0 = 8, T1 = 52, T2 = 60; // başlık biter, yazılar biter, sahne biter
 const Y = [
   [['Yapım ve yönetim', 'Produced and directed by'], ['Numan AK']],
   [['Hikâye ve oyun tasarımı', 'Story and game design'], ['Numan AK']],
-  [['Oynayanlar', 'Cast'], [['Martı', 'Gull'], ['Jonathan'], ['Simitçi Nuri', 'Nuri the simit seller'], ['Poyraz'], ['Kanca'], ['Karga Kraliçe', 'The Crow Queen'], ['Tekir Paşa', 'Tekir Pasha'], ['Demir Kanat', 'Iron Wing']]],
+  [['Oynayanlar', 'Cast'], [['Martı', 'Gull'], ['Jonathan'], ['Simitçi Nuri', 'Nuri the Simit Man'], ['Poyraz'], ['Kanca'], ['Karga Kraliçe', 'The Crow Queen'], ['Tekir Paşa', 'Tabby Pasha'], ['Demir Kanat', 'Iron Wing']]],
   [['Sesler', 'Voices'], ['elevenlabs.io']],
   [['Müzik', 'Music'], [['Bu oyun için yazıldı', 'Written for this game']]],
   [['Ses efektleri', 'Sound effects'], ['Kenney', ['OpenGameArt katkıcıları', 'OpenGameArt contributors']]],
