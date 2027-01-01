@@ -163,7 +163,7 @@ export class Player {
     }
     const h = surface(P.x, P.z); if (h > 0 && P.y < h + .3) {
       const h0 = surface(ox, oz); if (h - oy > 1.2 && h - h0 > 1) { // duvara çarpma: en yakın boş yöne it
-        let nx = 0, nz = 0; for (let i = 0; i < 12; i++) { const a = i / 12 * 6.283, x = P.x + Math.cos(a) * 4, z = P.z + Math.sin(a) * 4; if (surface(x, z) < P.y) { nx += Math.cos(a); nz += Math.sin(a); } } const l = Math.hypot(nx, nz); if (l < .01) { P.y = h + .4; return; } P.set(ox, oy, oz); if (surface(ox, oz) > oy) P.y = surface(ox, oz) + .4; this.bump(nx / l, nz / l);
+        let nx = 0, nz = 0; for (let i = 0; i < 12; i++) { const a = i / 12 * 6.283, x = P.x + Math.cos(a) * 4, z = P.z + Math.sin(a) * 4; if (surface(x, z) < P.y) { nx += Math.cos(a); nz += Math.sin(a); } } let l = Math.hypot(nx, nz); if (l < .5) { nx = ox - P.x; nz = oz - P.z; l = Math.hypot(nx, nz); } /* tek direk: her yan boşsa geldiğin yöne sek */ if (l < 1e-4) { P.set(ox, oy, oz); return; } P.set(ox, oy, oz); if (surface(ox, oz) > oy) P.y = surface(ox, oz) + .4; this.bump(nx / l, nz / l);
       } else if (h - P.y > 1.6 && h0 - oy > 1.2) { /* saçak ya da tente altından geçiyor */ const f = ground(P.x, P.z) + .35; if (P.y < f) { P.y = f; if (this.canLand(inp)) { this.cd = .5; this.perchO = null; this.land(f - .3, null); return; } } }
       else { if (this.canLand(inp)) { P.y = h; this.cd = .5; this.perchO = null; this.land(h, null); return; } P.y = h + .32; this.sv.y = Math.max(0, this.sv.y); }
     }
