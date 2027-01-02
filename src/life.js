@@ -1,7 +1,7 @@
 // Hareket eden her şey: vapurlar, tekneler, tramvay, arabalar, insanlar, martı sürüleri
 import * as THREE from 'three';
 import { Builder, L } from './build.js';
-import { ll, slab, ground, sdf } from './geo.js';
+import { ll, slab, ground, sdf, surface } from './geo.js';
 import { rng, U, patch, lerp } from './util.js';
 import { waveY } from './water.js';
 
@@ -103,11 +103,11 @@ export class Life {
       const p = o.wake.geometry.attributes.position, N = this.wakeN, wl = o.len * (o.kind === 'ferry' ? 3.4 : 3); for (let i = 0; i < N; i++) { const k = i / (N - 1), back = k * wl; let u = o.u + (o.half * .8 - back) / o.c.L; u = (u % 1 + 1) % 1; o.c.getPoint(o.c.getUtoTmapping(u), T); o.c.getTangent(o.c.getUtoTmapping(u), D); const hw = (o.w || o.len * .13) * .8 + back * .13; for (let j = 0; j < 5; j++) { const e = (j / 2 - 1) * hw, X = T.x + D.z * e, Z = T.z - D.x * e; p.setXYZ(i * 5 + j, X, waveY(X, Z, t) * .9 + .1, Z); } } p.needsUpdate = true;
     }
     for (const b of this.moored) { b.m.position.y = waveY(b.m.position.x, b.m.position.z, t); b.m.rotation.set(Math.sin(t * .9 + b.p) * .05, b.y + Math.sin(t * .1 + b.p) * .2, Math.sin(t * 1.2 + b.p) * .09); }
-    const O = this.obj;
+    const O = this.obj; this.fk = (this.fk || 0) + 1;
     this.flk.forEach((b, i) => {
       b.a += b.sp * dt * b.dir * (b.f ? .55 : 1); let x, yy, z, yaw, bank;
       if (b.f) { const f = b.f, ox = Math.sin(b.a * 1.3 + b.ph) * b.rad * .9 + Math.sign(Math.sin(b.ph)) * 3, oz = -26 + Math.cos(b.a) * b.rad * .9; x = f.m.position.x + Math.cos(f.yaw) * ox + Math.sin(f.yaw) * oz; z = f.m.position.z - Math.sin(f.yaw) * ox + Math.cos(f.yaw) * oz; yy = 8 + b.h + Math.sin(t * .7 + b.ph) * 2; yaw = f.yaw + Math.cos(b.a * 1.3 + b.ph) * .5 * b.dir; bank = -Math.sin(b.a * 1.3) * .3; }
-      else { x = b.x + Math.cos(b.a) * b.rad; z = b.z + Math.sin(b.a) * b.rad; yy = 12 + b.h + Math.sin(t * .4 + b.ph) * 4; yaw = -b.a + (b.dir > 0 ? 0 : Math.PI); bank = .35 * b.dir; }
+      else { x = b.x + Math.cos(b.a) * b.rad; z = b.z + Math.sin(b.a) * b.rad; yy = 12 + b.h + Math.sin(t * .4 + b.ph) * 4; if (b.ct == null || (i + this.fk) % 12 === 0) { let m = 0; for (let k = -1; k < 5; k++) { const q = b.a + b.dir * k * 2.6 / b.rad; m = Math.max(m, surface(b.x + Math.cos(q) * b.rad, b.z + Math.sin(q) * b.rad)); } b.ct = m + 5; b.cy ??= Math.max(yy, b.ct); } /* çatıların içinden değil üstünden geçer */ b.cy += (Math.max(yy, b.ct) - b.cy) * (1 - Math.exp(-2.4 * dt)); yy = Math.max(b.cy, b.ct - 2); yaw = -b.a + (b.dir > 0 ? 0 : Math.PI); bank = .35 * b.dir; }
       O.position.set(x, yy, z); O.rotation.set(0, yaw, bank, 'YXZ'); O.scale.setScalar(1.05); O.updateMatrix(); this.fm.setMatrixAt(i, O.matrix);
     }); this.fm.instanceMatrix.needsUpdate = true;
   }

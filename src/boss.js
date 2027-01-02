@@ -6,6 +6,7 @@ import { V3, cast, see, covers } from './dunya.js';
 import { surface, sdf } from './geo.js';
 import { clamp, damp, lerp, wrapPi } from './util.js';
 const rnd = (a, b) => a + Math.random() * (b - a);
+let IS; const isik = () => { if (IS) return IS; const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'), r = g.createRadialGradient(32, 32, 0, 32, 32, 32); r.addColorStop(0, '#fff'); r.addColorStop(.25, 'rgba(255,255,255,.35)'); r.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = r; g.fillRect(0, 0, 64, 64); return IS = new THREE.CanvasTexture(c); };
 
 // ---------- Karga Kraliçe: sürüsü kalkandır. Sürü dağılınca açık verir ----------
 export class Kralice extends Patron {
@@ -29,10 +30,13 @@ export class Kralice extends Patron {
 // ---------- Tekir Paşa: tek gözlü dev kedi. Kurşun az işler, trafoya çekilince çarpılır ----------
 export class Tekir extends Kedi {
   constructor(A, p, o) {
-    super(A, p); Object.assign(this, { boss: 'tekir', name: o.name, alt: o.alt, hp: o.hp, max: o.hp, r: 1.3, sc: 4.2, drop: 0, kn: 0, st: 'pus', tm: 2.2, a: 0, god: 0, cr: 0, jy: 0 }); this.S = 5.6; this.o.scale.setScalar(this.S); this.weak = {};
-    const amb = new THREE.MeshBasicMaterial({ color: new THREE.Color(3.2, 1.7, .25) }), blk = new THREE.MeshStandardMaterial({ color: 0x0c0c0e, roughness: .8 }); this.b.geometry.computeBoundingBox(); const bb = this.b.geometry.boundingBox; this.bb = bb; // baş: gövde modelinin ön üst ucu
-    const hy = bb.max.y * .682, hx = bb.max.y * .052, tm = new THREE.Mesh(this.b.geometry, new THREE.MeshBasicMaterial({ side: THREE.DoubleSide })), rc = new THREE.Raycaster(), tak = (m, s) => { rc.set(V3(s * hx, hy, bb.max.z + 1), V3(0, 0, -1)); const h = rc.intersectObject(tm)[0], n = h ? h.face.normal.clone() : V3(0, 0, 1); if (n.z < 0) n.negate(); n.add(V3(0, 0, .4)).normalize(); m.position.copy(h ? h.point : V3(s * hx, hy, bb.max.z * .9)); m.quaternion.setFromUnitVectors(V3(0, 0, 1), n); }; // göz ve bant yüzün yüzeyine oturur
-    this.gz = new THREE.Mesh(new THREE.SphereGeometry(.0062, 12, 8).scale(1.25, 1, .5), amb); const y = new THREE.Mesh(new THREE.SphereGeometry(.0125, 16, 10).scale(1.2, 1, .28), blk); tak(this.gz, 1); tak(y, -1); this.b.add(this.gz, y);
+    super(A, { ...p, x: p.x, y: p.y, z: p.z, pasa: 1 }); Object.assign(this, { boss: 'tekir', name: o.name, alt: o.alt, hp: o.hp, max: o.hp, r: 1.3, sc: 4.2, drop: 0, kn: 0, st: 'pus', tm: 2.2, a: 0, god: 0, cr: 0, jy: 0 }); this.S = 5.6; this.o.scale.setScalar(this.S); this.weak = {};
+    // göz bandı, tasma ve nişan: iskelete takılı
+    const gv = this.gv, bas = gv.R.bas, boy = gv.R.boy, der = new THREE.MeshStandardMaterial({ color: 0x0b0a0b, roughness: .55 }), kr = new THREE.MeshStandardMaterial({ color: 0x5e1014, roughness: .5 }), al = new THREE.MeshStandardMaterial({ color: 0xc98f2c, metalness: .85, roughness: .28 }), ek = (k, g, m, x, y, z, R) => { const q = new THREE.Mesh(g, m); q.position.set(x - R.x, y - R.y, z - R.z); q.castShadow = true; k.add(q); return q; };
+    const bn = ek(gv.B.bas, new THREE.SphereGeometry(.0175, 22, 14).scale(1.14, .92, .36), der, -.0236, .3250, .2262, bas); bn.rotation.set(-.12, -.42, .12, 'YXZ'); const ip = ek(gv.B.bas, new THREE.TorusGeometry(1, .030, 6, 48).scale(.0560, .0500, .05), der, 0, .3315, .1905, bas); ip.rotation.set(-1.02, .0, -.20); gv.goz[1].visible = false;
+    const ts = ek(gv.B.boy, new THREE.TorusGeometry(1, .075, 8, 44).scale(.0605, .0585, .075), kr, 0, .2815, .1260, boy); ts.rotation.x = .72 + Math.PI / 2 - 1.57; for (let i = 0; i < 9; i++) { const a = i / 9 * 6.283, s = new THREE.Mesh(new THREE.ConeGeometry(.055, .16, 8).rotateZ(-Math.PI / 2).translate(1.1, 0, 0), al); s.scale.set(.0605, .0585, .075); s.rotation.z = a; s.scale.set(.060, .060, .060); ts.add(s); }
+    const ma = ek(gv.B.boy, new THREE.CylinderGeometry(.0125, .0125, .0028, 24).rotateX(Math.PI / 2), al, 0, .2320, .1700, boy); ma.rotation.x = .25; const ay = new THREE.Mesh(new THREE.TorusGeometry(.0062, .0013, 6, 18, 4.4).rotateZ(.95).translate(0, 0, .0018), kr); ma.add(ay);
+    this.gz = new THREE.Object3D(); gv.goz[0].add(this.gz); this.gz.position.z = .012; const ho = new THREE.Sprite(new THREE.SpriteMaterial({ map: isik(), color: new THREE.Color(1.5, .75, .12), blending: THREE.AdditiveBlending, transparent: true, depthWrite: false, opacity: 0 })); ho.scale.setScalar(.05); this.gz.add(ho); this.ho = ho;
   }
   zirh(w) { if (this.carp > 0) return 1.5; this.A.once('tk', 12, () => this.A.ui.toast('tek')); return w === 'gaga' ? .5 : .16; }
   update(dt, t) {
@@ -50,7 +54,11 @@ export class Tekir extends Kedi {
   zipla() { const A = this.A, h = this.hd, C = this.home, dx = h.x - C.x, dz = h.z - C.z, l = Math.hypot(dx, dz), k = Math.min(1, 17 / (l || 1)); let x = C.x + dx * k, z = C.z + dz * k, y = A.gy(x, z, C.y + 2.5); if (y == null || y > C.y + 3 || surface(x, z) > C.y + 5) { for (let i = 1; i < 9; i++) { const q = i / 9, X = lerp(x, this.pos.x, q), Z = lerp(z, this.pos.z, q), g = A.gy(X, Z, C.y + 2.5); if (g != null && g < C.y + 3 && surface(X, Z) < C.y + 5) { x = X; z = Z; y = g; break; } } y ??= this.pos.y; } this.j0 = this.pos.clone(); this.j1 = V3(x, y, z); this.jh = clamp(h.y - y - .6, 1.6, 13); this.jT = .62 + this.jh * .028; this.jt = 0; this.vur = 0; this.st = 'atla'; this.yaw = Math.atan2(x - this.pos.x, z - this.pos.z); this.sp = 0; A.audio.whoosh(.8, .6); A.audio.play('kedi', .8, { d: this.pos, r: .62 }); }
   in() { const A = this.A; this.pos.copy(this.j1); this.gy = this.pos.y; this.st = 'din'; this.tm = rnd(.9, 1.4); A.fx.smoke(this.pos, 1.6); A.audio.thud(1); A.pl.shake = Math.max(A.pl.shake, clamp(1 - A.pc.distanceTo(this.pos) / 16)); if (A.pc.distanceTo(this.pos) < 2.7 && !this.vur) A.hurt(11, this.pos, 1); for (const e of A.en) if (e.k === 'trafo' && e.alive && e.pos.distanceTo(this.pos) < 3.7) { e.patla(); this.carpil(); break; } }
   carpil() { const A = this.A; this.carp = 5.2; this.st = 'din'; A.yavas(.3, .7); A.audio.zap(); A.audio.boom(.8, this.pos); A.audio.play('kedi', 1, { r: .8 }); A.fx.boom(this.c, 3); this.hp -= this.max * .06; A.ui.toast('tec', '', 'big'); if (this.hp <= 0) { this.hp = 1; } }
-  poz(dt, t) { const o = this.o, run = this.sp > 2.5; this.wp += this.sp * dt * 1.7; const am = clamp(this.sp / 3) * (run ? .8 : .4), at = this.st === 'atla'; this.lg.forEach((l, i) => l.rotation.x = at ? (i < 2 ? -1.1 : 1.0) : Math.sin(this.wp + (run ? (i < 2 ? 0 : 2.6) + (i & 1) * .4 : [0, Math.PI, Math.PI, 0][i])) * am); const cr = this.carp > 0 ? Math.sin(t * 60) * .03 : 0; o.position.set(this.pos.x, this.pos.y - this.cr * .30 + (this.yat || 0) * .2, this.pos.z); o.rotation.set(at ? this.eg || 0 : 0, this.yaw + cr, (this.yat || 0) + cr, 'YXZ'); this.gz.scale.setScalar(this.st === 'nisan' ? 1.7 : this.alive ? 1 : .01); }
+  poz(dt, t) {
+    const o = this.o, at = this.st === 'atla' && this.alive, P = this.A.pc, cp = this.carp > 0, tt = cp ? Math.sin(t * 60) * .03 : 0, n = this.st === 'nisan', d = Math.hypot(P.x - this.pos.x, P.z - this.pos.z);
+    this.gv.poz(dt, { sp: this.sp, cr: this.alive && !at ? clamp(this.cr) : 0, hava: at ? 1 : 0, u: at ? clamp(this.jt / this.jT) : 0, his: cp || at || this.st === 'din' && this.tm > .5 ? 1 : n ? .35 : 0, kisik: n ? 1 : .35, bak: this.alive && !cp ? wrapPi(Math.atan2(P.x - this.pos.x, P.z - this.pos.z) - this.yaw) : 0, bakY: this.alive && !cp ? -clamp(Math.atan2(P.y - this.pos.y - 1.6, d), -.3, .85) : 0, olu: this.alive ? 0 : 1 });
+    o.position.set(this.pos.x, this.pos.y + (this.yat || 0) * .22, this.pos.z); o.rotation.set(at ? (this.eg || 0) * .8 : 0, this.yaw + tt, (this.yat || 0) + tt, 'YXZ'); const e = this.ew = damp(this.ew || 0, n ? 1 : this.alive ? .22 : 0, 9, dt); this.ho.material.opacity = e * .9; this.ho.scale.setScalar(.03 + e * .07); this.gv.gm.emissiveIntensity += e * 1.6;
+  }
   die() { this.dt = this.t; this.tm = 0; const A = this.A; A.audio.play('kedi', 1, { r: .55, e: .5 }); this.pos.y = this.gy; }
 }
 export class Trafo extends Nesne {
@@ -68,6 +76,7 @@ class Pervane extends Dusman {
   die() { this.gone = 1; const A = this.A; A.fx.boom(this.c, 3); A.audio.boom(.8, this.pos); A.yavas(.3, .45); this.D.kop(this); }
 }
 export class Demir extends Dron {
+  buyukMu() { return 1; }
   constructor(A, p, o) { super(A, p); Object.assign(this, { boss: 'demir', name: o.name, alt: o.alt, hp: o.hp, max: o.hp, r: 1.5, sc: 4, S: 4.6, drop: 0, kn: 0, cd: 4, god: 0, weak: { lazer: 1.6, gaga: .6 } }); this.o.scale.setScalar(this.S); this.pv = [[1, 1], [-1, 1], [1, -1], [-1, -1]].map(([x, z], i) => { const e = new Pervane(A, this, x * .40, z * .40); e.i = i; A.en.push(e); return e; }); this.eg = V3(); }
   zirh() { if (this.av) return 0; const n = this.pv.filter(e => e.alive).length; if (!n) return 1; this.A.once('dk', 10, () => this.A.ui.toast('dmr')); return .06; }
   kop(e) { this.rt[e.i].visible = false; this.sars = 1.4; this.vel.y -= 5; const n = this.pv.filter(q => q.alive).length; this.A.ui.toast(n ? 'dmp' : 'dmc', n ? 4 - n + '/4' : '', n ? '' : 'big'); if (!n) { this.cd = 3; this.A.audio.sting(); } }
